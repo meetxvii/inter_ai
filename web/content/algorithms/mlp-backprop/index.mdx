@@ -1,0 +1,26 @@
+### A stack of simple units
+
+A multilayer perceptron (MLP) is a chain of layers. Each unit takes a weighted sum of the previous layer’s outputs, adds a bias, and passes the result through a nonlinearity such as tanh or ReLU.
+
+One unit on its own can only draw a straight line through the data. Put a layer of them side by side and the next layer can combine those lines into bends, bands and closed regions. That is how the network in the playground wraps a boundary around the inner ring of the Circles dataset.
+
+The nonlinearity is what makes this work. Without it, any number of layers collapses into a single linear map, no more powerful than logistic regression.
+
+### Learning is blame assignment
+
+Training adjusts every weight to make the loss smaller. To know which way to move a weight, we need the slope of the loss with respect to that weight: its gradient.
+
+Backpropagation finds all of those slopes in one sweep from the output back to the input. The error at the output is easy: how far the prediction landed from the target. Each layer then passes blame to the layer below it, in proportion to the weights connecting them and to how sensitive each unit was at that moment. This is the chain rule applied one layer at a time, reusing numbers the forward pass already computed.
+
+That reuse is what makes deep learning practical. One backward pass costs about as much as one forward pass, whether the network has ten weights or ten billion.
+
+### Then take a small step
+
+Once every gradient is known, gradient descent moves each weight a little downhill, scaled by the learning rate. Mini-batches make each step cheap and slightly noisy. Thousands of these small steps turn random weights into a useful boundary.
+
+Try these in the playground:
+
+- On **Circles**, set neurons per layer to 1. A single hidden unit draws one line, so it can never enclose the inner ring. Three units can.
+- Switch to **ReLU** and set the learning rate to 3. Watch the loss jump around, and look for neurons whose edges fade away.
+- On **Spiral**, use 3 layers of 8 with noise 0.2. Compare test loss with and without an L2 penalty.
+- In **Inspect one step**, follow one sample through the network and check that the loss on it really does drop after the update.

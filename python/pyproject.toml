@@ -1,0 +1,40 @@
+[project]
+name = "inter-ai-py"
+version = "0.1.0"
+description = "inter_ai Python tooling: Manim/ManimML scene helpers, render pipeline, trace exporters"
+requires-python = ">=3.11"
+dependencies = [
+    # manim_compat is tested against Manim 0.22; bump deliberately and re-run a ManimML scene.
+    "manim>=0.22.1,<0.23",
+    # Last ManimML release (2023). Needs inter_ai.manim_compat on current Manim.
+    "manim-ml==0.0.24",
+]
+
+[project.scripts]
+inter-ai-render = "inter_ai.render:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "scikit-learn>=1.5",
+    # CPU-only build (disk is tight); used by code snippets and, from M1, trace exports.
+    "torch>=2.5",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["inter_ai"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }

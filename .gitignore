@@ -1,0 +1,14 @@
+# Python
+python/.venv/
+python/.build/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets (the AI tutor's API key lives in web/.env.local)
+.env*
+
+# Tooling output
+.playwright-mcp/
+# manim run directly inside a module folder (use inter-ai-render instead)
+web/content/algorithms/*/media/
