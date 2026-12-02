@@ -1,0 +1,21 @@
+### The widest street
+
+Plenty of lines can separate two clouds of points. An SVM asks for the one that leaves the widest empty street between the classes. The boundary runs down the middle of the street; the dashed lines in the playground are its kerbs.
+
+The striking part is that only a handful of points decide where the street goes: the ones touching the kerbs, or standing in the road. These are the support vectors, ringed in the playground. Every other point could move or vanish and nothing would change.
+
+### Soft margins
+
+Real data overlaps, so a perfectly empty street doesn't exist. The soft-margin SVM lets some points stand in the road, or even on the wrong side, for a price set by C. A large C tolerates few violations and fits tightly. A small C accepts more, in exchange for a wider street that's less swayed by any single point.
+
+### Bending the street
+
+A straight street can't separate a ring from its centre. The kernel trick fixes that without changing the algorithm. The SVM only ever compares points through similarities between pairs, so we can swap the plain dot product for a different similarity, such as the RBF kernel, which says "nearby points are alike". The street becomes a curve that wraps around the data.
+
+γ sets how near "nearby" is. Small γ gives smooth, gentle curves. Large γ lets every point carve out its own little island.
+
+Try these:
+
+- On **Blobs**, step through training and watch the support vectors settle on the kerbs.
+- Switch to **Circles** with a linear kernel, then RBF.
+- With RBF, raise γ to 32 and C to 100: the boundary shrink-wraps individual points.

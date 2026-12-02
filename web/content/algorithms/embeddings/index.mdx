@@ -1,0 +1,19 @@
+### A word is known by the company it keeps
+
+A neural network can't do arithmetic with the word "cat". It needs numbers. The naive fix gives every word its own on/off slot, but then "cat" is exactly as different from "dog" as it is from "seven", and nothing learned about one word helps with another.
+
+An embedding gives each word a short list of numbers instead: a point in space. Training places the points so that words used in similar contexts sit close together. Nobody tells the model what the words mean; it only sees which words appear near each other.
+
+### How word2vec learns
+
+Skip-gram takes each word in the text and tries to predict the words around it. For every real (word, neighbour) pair it nudges the two vectors to agree more. For a few random fake pairs it nudges them apart. Repeat over the corpus, and words that share neighbours get pulled into the same region.
+
+In the playground the vectors have just two numbers, so you can watch it happen: animals, colours and numbers start mixed together and separate into groups. The colours show the topics only so you can check; the model never sees them.
+
+Modern language models still start with an embedding table, but their Transformer layers then adjust each vector to its sentence, so "bank" can mean a river or money.
+
+Try these:
+
+- Press Play and watch the three groups form.
+- Click a word to see its nearest neighbours.
+- Set the window to 1 and compare.

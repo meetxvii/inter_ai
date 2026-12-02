@@ -1,0 +1,21 @@
+### Play it out, many times
+
+Some games are far too big to search completely, and nobody knows how to score a position in the middle of the game. Monte Carlo tree search sidesteps both problems with a simple idea: to judge a move, play many quick random games from it and see how often you win.
+
+It's smarter than pure random sampling, though. It grows a tree of positions and repeats four phases:
+
+1. **Select**: walk down the tree, at each step choosing the move that balances "this has been winning" against "this has hardly been tried".
+2. **Expand**: add one new move to the tree.
+3. **Simulate**: from there, play a random game to the end.
+4. **Backpropagate**: record the result on every position along the path.
+
+Promising moves get explored more and their estimates get sharper; bad moves get just enough attention to be sure they're bad. Stop at any time and play the move that was tried most.
+
+### Why it mattered
+
+MCTS needs only the rules of the game. That made it the breakthrough for Go, whose positions are too hard to score by hand. AlphaZero kept the tree search but replaced the random games with a neural network's judgement.
+
+Try these:
+
+- On **must block**, step until the blocking square pulls ahead in visits.
+- Set exploration c very high: visits spread evenly and convergence slows.

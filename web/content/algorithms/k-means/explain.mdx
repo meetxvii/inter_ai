@@ -1,0 +1,150 @@
+<KeyIdea>
+
+k-means sorts things into groups when nobody has told it what the groups are. You pick how many groups you want. It drops that many “centres” on the data, then repeats two moves: everyone joins their nearest centre, and every centre moves to the middle of its group. It stops when nobody switches.
+
+</KeyIdea>
+
+### The problem: sorting without labels
+
+Most data doesn’t come with answers attached. A supermarket has a million receipts but no column that says “this is a bargain hunter”. Your phone has ten thousand photos but nobody tagged which ones are beaches. A delivery company knows where its customers live but not where its depots should go.
+
+In all of these you want the data to *sort itself* into a few sensible groups. That is called **clustering**, and k-means is the oldest, simplest and still the most used way to do it.
+
+To k-means, every item is just a point: a list of numbers. A customer might be (visits per month, money spent per visit). A house is (east, north). A pixel is (red, green, blue). Things that are similar sit close together, so “find groups” becomes “find crowds of nearby points”.
+
+### Picture a town
+
+Imagine a small town with three neighbourhoods. You are opening three pizza shops and want people to walk as little as possible. Each house will go to whichever shop is closest.
+
+<ShopTerritories />
+
+Notice two things as you drag. First, the town splits into **territories**: every spot on the map belongs to its nearest shop, and the borders are straight lines exactly halfway between two shops. Second, a shop sitting at the edge of its customers is a bad shop. The walk shrinks when each shop sits right in the *middle* of the houses that use it.
+
+That second observation is the whole algorithm.
+
+### The recipe: two moves, repeated
+
+k-means doesn’t try to be clever. It starts with the shops anywhere and repeats:
+
+1. **Pick.** Every house picks its nearest shop.
+2. **Move.** Every shop moves to the middle (the average position) of the houses that picked it.
+
+Then the houses look again. Some now have a closer shop and switch. So the shops move again. Round and round, until a full round passes where no house switches.
+
+<TwoMoves />
+
+The “means” in the name is this middle: the **mean**, or average. If a shop’s three customers live 1 km, 2 km and 6 km along a road, the shop moves to (1 + 2 + 6) ÷ 3 = 3 km. In two dimensions you do the same for east and north separately.
+
+Each group is called a **cluster** and each shop is a **centroid** (a fancy word for “middle point”). The letter **k** is just how many groups you asked for.
+
+### Why it always finishes
+
+k-means keeps score with one number: the total **effort**. Take every house’s walk to its shop, square it, and add them all up. (Machine-learning people call this the **inertia**.) Both moves can only push that number down:
+
+- **Pick** can’t make anyone’s walk longer. A house only switches if the new shop is closer.
+- **Move** puts each shop at the average of its customers, and the average is exactly the spot with the smallest total of squared walks. Any other spot would be worse.
+
+A number that keeps going down, over a finite number of ways to split the houses, has to stop somewhere. In practice it stops fast: usually a handful of rounds, even with millions of points.
+
+<KeyIdea>
+
+Every move lowers the total effort or leaves it unchanged. That is why k-means always stops, and why it’s fast.
+
+</KeyIdea>
+
+Why *square* the walks? Squaring makes long walks count extra: one 4 km walk (16) is worse than four 1 km walks (4). So k-means hates leaving anyone far from a shop. It is also what makes “the middle” equal to the plain average, which is cheap to compute.
+
+### Finishing isn’t the same as winning
+
+k-means always stops, but it can stop at a poor answer. If two shops start in the same neighbourhood, they may split it between them forever, while two other neighbourhoods are forced to share one shop. No single house wants to switch, so nothing moves. It is stuck.
+
+This is called a **local minimum**: like a hiker who walks downhill until every step goes up again, and ends in a small dip instead of the deepest valley.
+
+<UnluckyStart />
+
+There are two standard fixes, and real libraries use both:
+
+- **k-means++: spread the starting shops out.** Open the first shop at a random house. Open each next shop at a house picked at random, but where houses *far* from every existing shop are much more likely to be chosen. Shops rarely start bunched together, so getting stuck becomes rare. It still happens sometimes, as the tally shows.
+- **Run it several times and keep the best.** Each run is cheap, so run it 10 times from different starts and keep the one with the lowest effort. (scikit-learn’s `n_init` does exactly this.)
+
+### How many groups?
+
+k-means needs you to choose k. More shops always means shorter walks: with one shop per house, nobody walks at all. So “lowest effort” can’t pick k by itself.
+
+<Example title="T-shirt sizes">
+
+A clothing brand measures 10,000 customers’ chest and length and clusters them. With k = 1, one size fits nobody well. With k = 3 (S, M, L), most people fit. With k = 30, everyone fits perfectly, but the factory, the warehouse and the shop shelves would be a nightmare. The right k is where one more size stops being worth it.
+
+</Example>
+
+<HowManyGroups />
+
+That bend, where the chart goes from steep to flat, is called the **elbow**. It is the most common way to choose k. Other ways:
+
+- **Silhouette score.** For each point, ask “am I much closer to my own group than to the next-nearest group?” Average that over all points. The k with the highest score separates groups most cleanly.
+- **Let the real world decide.** If you have 4 delivery trucks, you want 4 groups, whatever the chart says.
+
+### What k-means assumes, and where it breaks
+
+Because every point goes to its *nearest* centre, borders are always straight lines halfway between centres. That quietly assumes groups are **round blobs of similar size**. When they are not, k-means gives a confident, wrong answer.
+
+<WhatItMisses />
+
+A few more things that trip people up:
+
+- **Units matter.** Cluster customers on age (20 to 80) and yearly income (20,000 to 200,000) and income wins: a difference of 1,000 in income looks a thousand times bigger than a difference of one year in age, so age is ignored. Rescale every feature to a similar range first (for example, subtract its average and divide by its spread).
+- **Outliers pull.** One mansion 10 km out of town drags a shop away from everyone else, because squared walks punish that one long walk so hard.
+- **Everything gets a group.** k-means has no “doesn’t belong anywhere” option. Noise and genuine oddballs are forced into some cluster.
+
+When the shapes are wrong, use a different tool. **DBSCAN** finds groups by how crowded an area is, so it handles rings, long streets and noise. **Gaussian mixture models** allow oval groups of different sizes and say “70% group A, 30% group B” instead of a hard choice.
+
+### Where you’ll meet it in real life
+
+<Example title="Customer segments">
+
+A supermarket describes each loyalty-card customer by visits per month and money spent per visit, rescales both, and runs k-means with k = 4. Out come groups that marketing gives names to: “weekly family shop”, “daily top-up”, “big monthly trip”, “rarely visits”. Each gets different offers.
+
+</Example>
+
+<Example title="Shrinking an image’s colours">
+
+A photo can contain hundreds of thousands of different colours. Treat every pixel as a point in (red, green, blue) space and run k-means with k = 16. The 16 centres become the palette. Replace each pixel with its nearest centre and the image looks almost the same but needs far less data. This is one way to build a GIF-style palette, and how many “extract the colour scheme” tools work.
+
+</Example>
+
+<Example title="Where to put depots, towers and ambulances">
+
+This is the town picture taken literally. Cluster customer addresses, emergency calls or phone users by location. The centres are good candidate spots for warehouses, ambulance stations or cell towers, because they keep the average distance short.
+
+</Example>
+
+<Example title="Fast search inside AI systems">
+
+Search engines and chatbots that look things up turn every document into a long list of numbers (an embedding). Comparing a question against a billion of them is slow. So the index first runs k-means on the documents, say into 10,000 clusters. A query is compared with the 10,000 centres, then only with the documents in the few nearest clusters. Vector databases such as FAISS work this way.
+
+</Example>
+
+Other everyday uses: grouping news stories or support tickets by topic, compressing sensor data, a first look at any new dataset (“are there obvious groups?”), and building the “visual vocabulary” in older image-recognition systems.
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Cluster">A group of points that ended up together.</Term>
+<Term word="Centroid">The middle (average) point of a cluster. Our pizza shop.</Term>
+<Term word="k">How many clusters you ask for. You choose it.</Term>
+<Term word="Inertia">The total effort: every point’s distance to its centroid, squared, added up. Lower is tighter.</Term>
+<Term word="Converged">Finished: a full round passed with no point changing cluster.</Term>
+<Term word="Local minimum">A place where no small change helps, but a better answer exists elsewhere.</Term>
+<Term word="k-means++">A smarter way to place the starting centroids: spread out, far from each other.</Term>
+<Term word="Elbow method">Choose k where adding another cluster stops reducing inertia much.</Term>
+</Terms>
+
+### Recap
+
+1. k-means finds k groups in unlabelled data by repeating two moves: join the nearest centre, move each centre to its group’s average.
+2. Each move lowers the total squared distance, so it always stops, usually quickly.
+3. Where it stops depends on where it started. Use k-means++ and several runs.
+4. You must choose k. Look for the elbow, check the silhouette score, or let the business decide.
+5. It expects round, similar-sized groups on features with similar scales. Rings, long shapes, very uneven groups and outliers fool it.
+
+The playground at the top of the page runs the same algorithm on bigger datasets. Step it half a move at a time, try different starts, and see the elbow chart for yourself.

@@ -1,0 +1,95 @@
+<KeyIdea>
+
+An activation function is the small “bend” applied to every neuron’s output. Without it, a neural network of any depth would be no more powerful than a single straight-line model. Which bend you choose also decides how well the learning signal travels back through many layers, which is why modern networks mostly use ReLU and its smooth cousins rather than the older sigmoid.
+
+</KeyIdea>
+
+### Why a network needs a bend
+
+Every neuron computes a weighted sum of its inputs: a straight-line (linear) operation. Feed a weighted sum into another weighted sum and you get… another weighted sum. Stack a hundred layers of them and the whole network still collapses into one straight-line model. All that depth would be wasted.
+
+The fix is to pass each neuron’s sum through a simple non-straight function before handing it on. That function is the **activation function**. It is the “bend” that lets the next layer build something the previous layer couldn’t.
+
+<NoBendNoDepth />
+
+You can think of each bent neuron as a building block: a ReLU neuron is a hinge, a tanh neuron is a smooth step. Add enough hinges or steps of different sizes and positions and you can trace any curve. That, in a sentence, is why neural networks can learn almost any pattern.
+
+### Meet the common ones
+
+<ShapeAndSlope />
+
+- **Sigmoid** squashes any number into the range 0 to 1. It was the classic choice for decades, inspired by a neuron that is either quiet or firing. Today it is used mainly at the very end of a network, to turn a score into a probability.
+- **Tanh** is a stretched sigmoid from −1 to 1. Centred on zero, so it trains a bit better than sigmoid. Still used inside recurrent networks (LSTMs, GRUs).
+- **ReLU** (rectified linear unit): zero for negative inputs, the input itself for positive ones. Absurdly simple, very fast, and since about 2011 the default for hidden layers. It was a key ingredient in the 2012 AlexNet image-recognition breakthrough.
+- **Leaky ReLU** lets a small amount through for negative inputs, so neurons never go completely silent.
+- **GELU** and **SiLU/Swish** are smooth versions of ReLU, used in most modern Transformers (GPT, BERT, LLaMA-family models use GELU or SiLU-based variants).
+
+### The slope is what matters for learning
+
+During training, backpropagation sends blame backwards through the network. At every neuron the blame is multiplied by the activation’s **slope** at that point. So the slope is the neuron’s volume knob for learning: slope 1 passes blame through untouched, slope 0 blocks it completely.
+
+That has a big consequence in deep networks. Sigmoid’s slope is never more than 0.25. Pass blame back through 20 sigmoid layers and it gets multiplied by at most 0.25, twenty times: less than one trillionth survives. The early layers hear almost nothing and barely learn.
+
+<FadingSignal />
+
+This is the **vanishing gradient problem**, and for years it made networks with more than a few layers practically untrainable. ReLU’s slope is exactly 1 for every active neuron, so blame flows back at full strength. Combined with good weight initialisation (and later batch normalisation and residual connections), that’s a large part of why deep learning took off around 2012.
+
+<Example title="Like a game of telephone">
+
+A message whispered down a line of 20 people arrives garbled. Now imagine each person also whispers at a quarter of the volume they heard. That’s a deep sigmoid network’s backward pass. ReLU is a line of people who repeat exactly what they heard, at the same volume (or say nothing at all).
+
+</Example>
+
+### ReLU’s weakness: dead neurons
+
+ReLU has one failure mode. If a neuron’s weighted sum is negative for every example (say, after one large, unlucky update), its output is always zero, its slope is always zero, and it never gets any blame again. It is **dead**, permanently. In a badly configured network (learning rate too high), a large share of neurons can die.
+
+Fixes: a smaller learning rate, careful initialisation, or an activation with a non-zero slope on the left (Leaky ReLU, ELU, GELU).
+
+### How to choose
+
+A practical default:
+
+- **Hidden layers**: ReLU for most networks; GELU or SiLU in Transformers. Try Leaky ReLU if many neurons die.
+- **Output layer** depends on what you predict:
+  - a probability for yes/no → **sigmoid**;
+  - one of several classes → **softmax** (turns a list of scores into probabilities that add up to 1);
+  - any number (a price, a temperature) → **no activation** (linear);
+  - a positive number → softplus or exp.
+- **Inside gates** of LSTMs and GRUs → sigmoid (to make a 0-to-1 “how open is this gate”) and tanh.
+
+### Where you’ll meet it in real life
+
+<Example title="Every deep network">
+
+All image, speech and language models apply an activation after almost every layer. A large language model computes billions of GELU or SiLU-style activations for every word it writes.
+
+</Example>
+
+<Example title="Speed on phones and chips">
+
+ReLU is popular partly because it is so cheap: one comparison, no exponentials. On phones and specialised AI chips, cheap activations like ReLU (and capped versions like ReLU6 in mobile networks) save time and battery.
+
+</Example>
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Activation function">The bend applied to each neuron’s weighted sum.</Term>
+<Term word="Non-linearity">Anything that isn’t a straight line; what an activation adds.</Term>
+<Term word="Saturation">When a sigmoid or tanh is in its flat region, so its slope is near zero.</Term>
+<Term word="Vanishing gradient">Blame shrinking layer by layer until early layers stop learning.</Term>
+<Term word="Dead ReLU">A neuron stuck at zero output that can never recover.</Term>
+<Term word="Softmax">Turns a list of scores into probabilities that sum to 1 (multi-class outputs).</Term>
+<Term word="GELU / SiLU">Smooth ReLU-like activations used in Transformers.</Term>
+</Terms>
+
+### Recap
+
+1. Without activations, any stack of layers is one straight-line model.
+2. Activations add bends; combining many bends lets networks fit any shape.
+3. The activation’s slope scales the learning signal at every layer.
+4. Sigmoid and tanh flatten out, so gradients vanish in deep stacks; ReLU’s slope of 1 keeps them alive.
+5. Default: ReLU (or GELU/SiLU) inside, and an output activation that matches what you predict.
+
+The playground at the top plots every activation and its slope, and measures how much gradient reaches each layer of a deep random network, with and without the matching initialisation.

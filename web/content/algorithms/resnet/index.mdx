@@ -1,0 +1,18 @@
+### Deeper should never be worse
+
+In principle a deeper network can do anything a shallower one can: the extra layers just need to pass their input through unchanged. In practice, researchers found that plain networks with 50 layers trained *worse* than ones with 20, on the training data itself. Learning to do nothing, it turned out, is hard for a stack of weights and nonlinearities.
+
+### Learn the correction, not the whole thing
+
+A residual block adds its input back to its output. The layers inside only have to learn a correction to the identity. If no correction helps, they can output zero and the block passes its input straight through. That's easy.
+
+The real payoff is in the backward pass. The gradient flowing back through a residual block gets a direct copy through the shortcut, plus whatever the layers contribute. Through a plain stack, it gets multiplied by every layer's slope in turn, and fades. The left panel shows that difference at initialisation: the plain stack's gradient shrinks toward the input layers while the residual stack's stays level.
+
+The right panel races the two on the same task. At small depth they're even; make them deep and the plain network stalls while the residual one learns.
+
+Residual connections are now in nearly every deep architecture, Transformers included.
+
+Try these:
+
+- Set depth to 30 and watch the race.
+- Compare tanh and ReLU in the plain stack's gradient chart.

@@ -12,3 +12,5 @@ __pycache__/
 .playwright-mcp/
 # manim run directly inside a module folder (use inter-ai-render instead)
 web/content/algorithms/*/media/
+CLAUDE.md
+docs/

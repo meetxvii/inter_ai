@@ -1,0 +1,21 @@
+### The best angle to look from
+
+Imagine shining a light on a cloud of points and looking at their shadows on a line. Some angles squash the shadows into a tight clump. Others spread them out. PCA finds the angle where the shadows spread out the most. That direction is the first principal component.
+
+The second component is the best direction at right angles to the first, and so on. Together they form a new set of axes lined up with the data's natural shape. Usually the first few carry most of the spread, so you can drop the rest and describe each point with far fewer numbers.
+
+### Two views of the same goal
+
+Every point's distance from the centre splits into two parts: how far its shadow lands along the line, and how far the point sits off the line. The total is fixed. So the direction that spreads the shadows the most is also the direction that keeps points closest to the line, with the smallest reconstruction error. In the playground the two numbers always add up to the same total, whatever angle you choose.
+
+Finding that direction doesn't need a search. It drops straight out of the covariance matrix: the principal components are its eigenvectors, and their eigenvalues are the variances.
+
+### Mind your units
+
+PCA only sees variance, and variance depends on units. Measure one feature in a smaller unit and its numbers get bigger, so it suddenly looks like the most important direction. Standardise first unless the features genuinely share a scale.
+
+Try these:
+
+- Drag the angle and watch the variance chart. Then press **Snap to PC1**.
+- Make the cloud rounder: PC1 then explains barely more than half.
+- Turn on **x in other units**, see PC1 swing toward the x axis, then turn on **Standardise**.

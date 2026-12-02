@@ -1,0 +1,87 @@
+<KeyIdea>
+
+Monte Carlo tree search (MCTS) chooses a move by running thousands of quick experiments. Each experiment walks down a growing tree of promising moves, then finishes the game by playing randomly, and reports back who won. Moves that win more get explored more, but every move keeps a small “curiosity bonus” so nothing is written off too early. After enough experiments, the most-explored move is played. It needs no hand-written knowledge of what a good position looks like.
+
+</KeyIdea>
+
+### When you can’t search everything, sample
+
+Minimax with alpha-beta needs two things: a tree small enough to search deeply, and an **evaluation function** that says how good a position is when the search stops. For chess, people could write a decent one (count material, check king safety). For Go, with about 250 legal moves per turn and positions whose strength depends on subtle territory, nobody could. Go programs were weak for decades.
+
+MCTS’s idea: if you can’t judge a position, **play it out**. Finish the game many times with random moves and see how often each side wins. A position from which you win 70% of random games is probably better than one where you win 30%. These random finishes are called **playouts** (or rollouts); “Monte Carlo” refers to using random sampling, after the casino.
+
+<RandomPlayouts />
+
+Random playouts are a crude, noisy judge, and random opponents don’t punish mistakes the way a real opponent would. MCTS fixes this by not spreading its playouts evenly: it builds a tree, focusing more and more of its effort on the moves that matter.
+
+### Four steps, repeated thousands of times
+
+1. **Select**: start at the current position and walk down the tree, at each step choosing the child with the best mix of “has been winning” and “hasn’t been tried much”.
+2. **Expand**: when you reach a position with an untried move, add that move to the tree.
+3. **Simulate**: from the new position, play randomly to the end of the game.
+4. **Backpropagate**: walk back up the path, updating each position’s visit count and win count with the result.
+
+Each round adds one position to the tree and one result to the statistics. Because the opponent’s positions also choose their best-looking replies, the tree increasingly reflects good play by both sides, not random play.
+
+### The exploration bonus (UCT)
+
+How should step 1 choose? Always taking the move with the best win rate so far is risky: an unlucky early result could bury a great move forever. Always exploring wastes effort on obviously bad moves. MCTS uses a formula called **UCT** (upper confidence bounds applied to trees):
+
+*score = win rate + c × (bonus that is large for rarely-tried moves and shrinks as they get tried)*
+
+The constant **c** balances exploitation and exploration. It’s the same dilemma as in Q-learning, and the same one you face choosing between your favourite restaurant and a new one.
+
+<TreeSearchGrows />
+
+When time is up, play the move with the **most visits** (not the highest win rate, which could be a fluke from a handful of tries). An important practical property: MCTS can be stopped at any moment and still gives a sensible answer; more time just means a better one.
+
+### AlphaGo: MCTS with neural networks
+
+In 2016, DeepMind’s AlphaGo beat Lee Sedol, one of the strongest Go players in the world, 4 games to 1. Its search was MCTS, with two neural networks added:
+
+- a **policy network** that suggests which moves are worth exploring, so the tree grows along sensible lines;
+- a **value network** that estimates who is winning, so the search can judge positions without relying only on random playouts.
+
+AlphaZero (2017) went further: it learned both networks purely from playing against itself, with no human games, and reached superhuman strength in Go, chess and shogi. MuZero (2019) even learned its own model of the game’s rules.
+
+<Example title="Move 37">
+
+In game 2 against Lee Sedol, AlphaGo played a move on the fifth line that commentators first thought was a mistake; its own policy network had estimated that a human would play it about 1 time in 10,000. It turned out to be strong, and “Move 37” became a symbol of machines finding ideas outside human tradition.
+
+</Example>
+
+### Where you’ll meet it in real life
+
+<Example title="Games">
+
+MCTS powers strong programs for Go and many other board games, and is used in some video-game AI where an agent can simulate the game forward. It also suits games with hidden information or randomness in adapted forms.
+
+</Example>
+
+<Example title="Planning and design">
+
+The same search-by-simulation idea has been applied to scheduling, robot motion planning, chemical synthesis planning (searching for a sequence of reactions that makes a target molecule) and finding faster algorithms: DeepMind’s AlphaDev (2023) used an AlphaZero-style search to discover faster sorting routines that were added to a widely used C++ library.
+
+</Example>
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Playout (rollout)">Finishing a game with random (or cheap) moves to see who wins.</Term>
+<Term word="Selection / expansion / simulation / backpropagation">The four steps of each MCTS round.</Term>
+<Term word="Visit count">How many rounds passed through a position.</Term>
+<Term word="UCT">The rule for choosing which child to explore: win rate + curiosity bonus.</Term>
+<Term word="Exploration constant c">How large the curiosity bonus is.</Term>
+<Term word="Anytime algorithm">Can be stopped at any time and still give a usable answer.</Term>
+<Term word="Policy / value network">Neural networks that suggest moves / estimate who is winning (AlphaGo).</Term>
+</Terms>
+
+### Recap
+
+1. MCTS judges moves by simulation, not by a hand-written evaluation function.
+2. Each round: select a path, expand one move, play out randomly, update the statistics on the way back.
+3. UCT balances trying winning moves and exploring untested ones.
+4. Play the most-visited move; it is an anytime method.
+5. With neural networks guiding it (AlphaGo, AlphaZero), it reached superhuman play in Go, chess and shogi.
+
+The playground at the top runs MCTS on tic-tac-toe puzzles iteration by iteration, showing the tree, visit counts and win rates, and compares the choice with exact minimax.

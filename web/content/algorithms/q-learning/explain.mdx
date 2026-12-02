@@ -1,0 +1,87 @@
+<KeyIdea>
+
+Q-learning learns how to act purely from experience, without being told the rules of the world. It keeps a score, called a **Q-value**, for every “this situation, that move” pair: how much total reward to expect after making that move. After each move it nudges the score toward what actually happened (the reward, plus the best score available from where it landed). Over many tries the scores become accurate, and simply picking the highest-scoring move becomes the best strategy.
+
+</KeyIdea>
+
+### Learning without a rulebook
+
+Value iteration needs a full description of the world: where every move leads and with what probability. Real problems rarely come with one. A robot doesn’t know exactly how its wheels slip; a game-playing agent may not know the game’s internals. It can only **try things and see what happens**.
+
+That is reinforcement learning in its purest form: an **agent** acts in an **environment**, receives **rewards**, and gradually learns which actions pay off.
+
+### A score for every move
+
+Q-learning keeps a table of **Q-values**: for each state and each action, the expected total (discounted) reward of taking that action there and acting well afterwards. If the table were correct, choosing would be trivial: in each state, pick the action with the highest Q-value.
+
+Each time the agent makes a move, it learns from what happens:
+
+1. In state *s*, take action *a*.
+2. Observe the reward *r* and the new state *s′*.
+3. Compute a better guess for Q(*s*, *a*): *r* + γ × (the best Q-value available in *s′*).
+4. Move Q(*s*, *a*) a little toward that guess (by the **learning rate** α).
+
+The difference between the better guess and the old value is the **temporal-difference (TD) error**: the “surprise”. Learning means reducing surprise, one move at a time. Good news gradually flows backwards: first the square next to the goal learns it is valuable, then the square before that, and so on.
+
+<CliffLearner />
+
+### Explore or exploit?
+
+There is a catch. If the agent always picks its current favourite move, it may never try something better: it keeps eating at the restaurant it already likes. But if it explores too much, it wastes time on bad moves. This is the **exploration–exploitation dilemma**, and everyone faces it, from choosing a restaurant to a company deciding how much to invest in new products.
+
+<ExploreOrExploit />
+
+The simplest fix, used above and in the playground, is **ε-greedy**: with a small probability ε, pick a random action; otherwise pick the best-known one. Practical systems often start with lots of exploration and reduce ε over time.
+
+### Learning the best path while wandering
+
+Notice something about the cliff: the agent explores randomly 10% of the time, and sometimes falls because of it. Yet the route it learns is the risky, shortest one right along the edge. That is because Q-learning’s update uses the **best** next move, not the move it actually took while exploring. It learns the value of the optimal policy even while behaving differently: Q-learning is **off-policy**.
+
+Its cautious cousin **SARSA** updates with the move it actually takes next, exploration included. On the cliff, SARSA learns a safer route one row away from the edge, because it accounts for its own occasional stumbles. Which you want depends on whether the agent will keep exploring once deployed.
+
+### From tables to deep networks
+
+A table works for a small grid. Backgammon, Atari games or driving have far too many states to list. **Deep Q-Networks (DQN)** replace the table with a neural network that takes a state (for example, the pixels of a game screen) and outputs a Q-value for each action.
+
+<Example title="Atari from pixels (2013–2015)">
+
+DeepMind’s DQN learned to play dozens of Atari 2600 games directly from the screen pixels and the score, with the same network and settings for every game, reaching human-level play on many of them. Two tricks made it stable: **experience replay** (learning from a shuffled memory of past moves rather than only the latest) and a slowly updated copy of the network for computing targets.
+
+</Example>
+
+### Where you’ll meet it in real life
+
+<Example title="Control and resource management">
+
+Q-learning-style methods have been used to tune traffic-light timing, manage energy use in data centres and buildings, and control network traffic, where an agent can try actions in a simulator or carefully in the real system and learn from the outcomes.
+
+</Example>
+
+<Example title="Recommendations as a long game">
+
+A recommender that only maximises the next click may push clickbait. Treating recommendations as a sequence of decisions, with rewards for long-term engagement or satisfaction, turns it into a reinforcement-learning problem. Several large platforms have described using RL methods in this way.
+
+</Example>
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Agent / environment">The learner / the world it acts in.</Term>
+<Term word="Episode">One run from start to finish (goal, pit, or time limit).</Term>
+<Term word="Q-value">Expected total discounted reward for taking an action in a state, then acting well.</Term>
+<Term word="TD error">The gap between the updated guess and the old Q-value; the “surprise”.</Term>
+<Term word="Learning rate (α)">How far each update moves the Q-value toward the new guess.</Term>
+<Term word="ε-greedy">Explore at random with probability ε, otherwise take the best-known action.</Term>
+<Term word="Off-policy">Learning about the best policy while behaving differently (exploring).</Term>
+<Term word="DQN">Q-learning with a neural network instead of a table.</Term>
+</Terms>
+
+### Recap
+
+1. Q-learning learns a score for every state–action pair from experience alone.
+2. Each move updates one score toward reward + γ × the best next score.
+3. Good news propagates backwards from rewards over many episodes.
+4. Some exploration is essential; ε-greedy is the simplest way.
+5. It learns the optimal path even while exploring (off-policy); deep networks extend it to huge state spaces.
+
+The playground at the top runs Q-learning on several gridworlds with adjustable learning rate, discount, exploration and slipperiness, and plots the reward per episode.

@@ -1,0 +1,101 @@
+<KeyIdea>
+
+Naive Bayes classifies by weighing clues. It starts from how common each class is, then lets every clue (a word, a measurement) push the odds up or down by how much more typical that clue is of one class than the other. It is “naive” because it treats every clue as independent of the others, which is rarely true and often works anyway.
+
+</KeyIdea>
+
+### Thinking like a detective
+
+An email arrives. Before you read a word, you already have a hunch: say half of your mail is spam. Then you read “free”. Spam says “free” far more often than real mail does, so your suspicion rises. Then “meeting”: real colleagues say that a lot, spammers rarely, so it falls again.
+
+Naive Bayes does exactly this, with numbers. For every clue it asks one question: *how much more often does this clue appear in spam than in real mail?* If “free” is 8 times more common in spam, it multiplies the odds of spam by 8. If “meeting” is 15 times more common in real mail, it divides them by 15.
+
+<WordEvidence />
+
+That’s the whole algorithm. Training is just **counting**: how often each word appears in each class. No gradient descent, no iterations. That makes it one of the fastest learners there is, and it works with very little data.
+
+### Bayes’ rule: why the starting point matters
+
+The calculation is an application of **Bayes’ rule**, a formula more than 250 years old for updating a belief with evidence. In words:
+
+*how likely after the evidence = how likely before × how well the evidence fits*
+
+The “before” part (the **prior**) is easy to forget, and forgetting it causes one of the most famous mistakes in reasoning. Here it is with a medical test.
+
+<BaseRates />
+
+With a condition that affects 1 person in 100, a test that is “90% accurate” gives a positive result that is right only about 1 time in 11. The prior dominates. Doctors, judges and juries get this wrong surprisingly often; Naive Bayes never does, because it always multiplies by the prior.
+
+<Example title="Why spam filters need the base rate">
+
+If 95% of the mail hitting a company server is spam, then an email with no telling words at all should still be treated with suspicion. If you run a filter for a personal inbox where spam is rare, the same words should be judged more leniently. Same word counts, different prior, different decision.
+
+</Example>
+
+### The naive part
+
+To combine clues by simple multiplication, the model assumes that, *within each class*, the clues are independent: seeing “free” tells you nothing extra about whether “winner” will also appear. In reality spam that says “free” very often also says “winner”, so the model counts the same evidence twice and becomes overconfident.
+
+Surprisingly, this usually doesn’t matter much for the *decision*. The probabilities come out too extreme (99.99% when it should be 90%), but the class with the higher score is still usually the right one. That is why a model built on an assumption everyone knows is false has been a workhorse for decades.
+
+When the clues are strongly linked, it does start to hurt. Here is the same idea for numbers instead of words: each class gets a bell curve per measurement.
+
+<BellCurves />
+
+### One unseen word shouldn’t decide everything
+
+Suppose “lottery” never appeared in any real email in your training set. Then its count for real mail is zero, and the factor for “lottery” is infinite: any email containing it is spam with 100% certainty, even if the rest is a perfectly normal message from your boss.
+
+The standard fix is **smoothing**: pretend every word was seen at least once more in every class (*add-one* or *Laplace smoothing*). Rare words still count as strong clues, but never as absolute proof. Try it in the first figure.
+
+A related practical detail: multiplying hundreds of small probabilities gives numbers too tiny for a computer to store, so real implementations add up **logarithms** of the factors instead. That is the same as the bars in the first figure, which point left or right by the log of each factor.
+
+### Where you’ll meet it in real life
+
+<Example title="Spam filters">
+
+Paul Graham’s 2002 essay “A Plan for Spam” popularised word-counting Bayesian filters, and many email programs adopted them. Modern filters use many more signals, but the idea of learning word statistics from the mail you mark as junk started here.
+
+</Example>
+
+<Example title="Sorting text quickly">
+
+Routing support tickets to the right team, tagging news articles by topic, detecting the language of a message, or a quick first pass at sentiment (“positive / negative review”). Naive Bayes trains in seconds on millions of documents and is a strong baseline that fancier models must beat.
+
+</Example>
+
+<Example title="Medical reasoning">
+
+Early diagnostic systems combined symptoms exactly this way: each symptom shifts the odds of each disease. The independence assumption is shaky (fever and chills go together), but the structure, prior times evidence, is how good diagnosticians think.
+
+</Example>
+
+### Things that trip people up
+
+- **Don’t trust the probabilities.** The ranking is often good; the numbers are overconfident. If you need calibrated probabilities, recalibrate on held-out data.
+- **Duplicate or near-duplicate features** are counted twice. Remove them.
+- **Choose the right version.** *Multinomial* counts how often words appear, *Bernoulli* only whether they appear, *Gaussian* fits bell curves to measurements.
+- **It can’t learn interactions.** “Pineapple” and “pizza” separately say little, together they say a lot. Naive Bayes can’t represent that combination effect.
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Prior">How common each class is before looking at the evidence.</Term>
+<Term word="Likelihood">How typical a clue is of a class: P(clue | class).</Term>
+<Term word="Posterior">The updated probability after the evidence: P(class | clues).</Term>
+<Term word="Bayes’ rule">Posterior ∝ prior × likelihood.</Term>
+<Term word="Odds">P(spam) ÷ P(not spam). 1 means even, 9 means 90%.</Term>
+<Term word="Conditional independence">The naive assumption: within a class, clues don’t affect each other.</Term>
+<Term word="Laplace smoothing">Adding a small count to everything so no clue is ever impossible.</Term>
+<Term word="Base-rate fallacy">Ignoring the prior; the medical-test mistake.</Term>
+</Terms>
+
+### Recap
+
+1. Naive Bayes starts with the prior odds and multiplies in one factor per clue.
+2. Each factor is how much more common the clue is in one class than the other, learned by counting.
+3. The prior matters: a rare class needs strong evidence (the medical-test lesson).
+4. It assumes clues are independent; that makes it overconfident but often still accurate.
+5. Smoothing stops unseen clues from becoming absolute proof.
+
+The playground at the top fits the Gaussian version to the shared 2-D datasets. Compare its boundary with logistic regression’s on the same data.

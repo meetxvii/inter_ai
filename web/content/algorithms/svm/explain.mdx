@@ -1,0 +1,114 @@
+<KeyIdea>
+
+A support vector machine (SVM) separates two classes with the widest possible “road”. Among all the lines that split the data, it picks the one that stays as far as possible from the nearest examples on both sides. Only those nearest examples, the **support vectors**, decide where the line goes. With the **kernel trick**, the same idea draws curved boundaries.
+
+</KeyIdea>
+
+### Many lines work. Which is best?
+
+Two villages sit on a plain, and the council wants a straight road between them. Plenty of roads would avoid every house. But a road that scrapes past someone’s front door is fragile: build one more house in the wrong place and it has to be moved. The safest road is the **widest** one: it stays as far as possible from the closest houses on both sides.
+
+That is exactly the SVM’s rule. Many lines separate the classes; the SVM picks the one with the largest **margin**, the distance from the line to the nearest examples. A wide margin means a new example has to be quite unusual before it lands on the wrong side.
+
+<WidestRoad />
+
+### Only the edge matters
+
+Look at which houses limit the road: only the few right at its edges. Every house further back could be moved around, or deleted, without changing the road at all.
+
+<OnlyTheEdges />
+
+Those edge examples are the **support vectors**: the road “rests” on them. This is what makes SVMs unusual. Most models are shaped by every example; an SVM is shaped by a handful of hard, borderline cases. The easy, obvious examples simply don’t count.
+
+<Example title="Handwritten digits in the 1990s">
+
+Before deep learning took over, SVMs were among the most accurate methods for reading handwritten digits on postcodes and cheques. On the famous MNIST digits benchmark, kernel SVMs reached error rates near 1% in the late 1990s, competitive with the neural networks of the time.
+
+</Example>
+
+### When the villages overlap: soft margins
+
+Real data is messy. Some orange houses are built among the blue ones, and no straight road avoids everyone. A strict rule (“no house may be in the road”) has no solution at all.
+
+So the practical SVM allows some houses inside the road or even on the wrong side, but charges a penalty for each. The setting **C** says how expensive each violation is:
+
+- **Small C**: violations are cheap. The road is wide and calm, and many houses lean on it. Simple, sometimes too loose.
+- **Large C**: violations are expensive. The road narrows and twists to avoid every house. It fits the training data tightly and can overfit.
+
+<StrictOrForgiving />
+
+This is called a **soft margin**. C is the SVM’s main knob, and like k in kNN or depth in trees, it is chosen by testing on held-out data.
+
+### Curved boundaries: the kernel trick
+
+A straight road can’t separate a ring of houses from the village in its middle. The SVM’s answer is clever: instead of bending the road, **lift the data into more dimensions**, where a straight cut does work, then bring the cut back down.
+
+<LiftToSeparate />
+
+In the flat picture, the cut became two cut points, or in 2-D a curved line, but the SVM only ever solved the straight-line problem.
+
+The “trick” is that the SVM never actually computes the lifted coordinates. Its maths only ever needs one thing: how similar two examples are (a dot product). A **kernel** is a shortcut formula for that similarity *as if* the points had been lifted, even into infinitely many dimensions. The most popular one, the **RBF** (radial basis function, or Gaussian) kernel, simply says: two examples are similar if they are close, and the similarity fades with distance.
+
+<BendyBoundary />
+
+With the RBF kernel, the boundary is shaped by little bumps of influence around each support vector. **gamma** controls how far each bump reaches: small gamma means smooth, wide curves; large gamma means tight blobs around individual examples (overfitting). C and gamma are tuned together.
+
+### Strengths and weaknesses
+
+Strengths:
+
+- **Works well with many inputs and few examples**, for instance thousands of word counts from a few hundred documents.
+- **A unique best answer**: training is a convex optimisation, so there are no bad local minima and no dependence on a random start.
+- **Compact**: the final model only stores the support vectors.
+
+Weaknesses:
+
+- **Slow on big data**: training time grows roughly with the square of the number of examples (or worse) for kernel SVMs. Past a few hundred thousand examples, other methods are more practical.
+- **Needs scaled inputs**: like kNN, it relies on distances.
+- **No natural probabilities**: it outputs a distance from the road; turning that into a calibrated probability takes an extra step.
+- **Choosing the kernel and its settings** takes care, and the result is hard to explain to non-specialists.
+
+### Where you’ll meet it in real life
+
+<Example title="Text classification">
+
+Categorising news articles, filtering spam, or detecting the topic of a support ticket from word counts were classic SVM wins: thousands of input dimensions, a few thousand examples, and a linear SVM handles both easily.
+
+</Example>
+
+<Example title="Biology and medicine">
+
+Classifying proteins, predicting gene function or distinguishing tumour types from gene-expression measurements (tens of thousands of genes, only a few hundred patients) are settings where SVMs have been widely used, because they cope with many inputs and few examples.
+
+</Example>
+
+<Example title="Spotting the unusual">
+
+A variant, the **one-class SVM**, learns a boundary around “normal” data only. Anything that falls outside is flagged: unusual machine vibrations, network traffic that doesn’t look like the usual, a credit-card payment unlike a customer’s history.
+
+</Example>
+
+Today, deep learning has replaced SVMs for images, sound and text at scale. But on small-to-medium datasets with clear features, a well-tuned SVM is still a strong, dependable choice, and its ideas (margins, kernels) run through modern machine learning.
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Margin">The distance from the boundary to the nearest examples. The SVM makes it as large as possible.</Term>
+<Term word="Support vectors">The examples on or inside the margin; they alone determine the boundary.</Term>
+<Term word="Hyperplane">The straight boundary: a line in 2-D, a flat plane in 3-D, and so on.</Term>
+<Term word="Soft margin">Allowing some examples inside the margin, at a cost.</Term>
+<Term word="C">How much each margin violation costs. Large C = strict and narrow.</Term>
+<Term word="Kernel">A similarity formula that acts like lifting the data into more dimensions.</Term>
+<Term word="RBF kernel">Similarity that fades with distance; makes smooth curved boundaries.</Term>
+<Term word="gamma">How quickly RBF similarity fades; large gamma = very local, wiggly boundaries.</Term>
+</Terms>
+
+### Recap
+
+1. An SVM picks the boundary with the widest margin between the classes.
+2. Only the examples at the edge of the margin (support vectors) shape it.
+3. A soft margin tolerates some violations; C sets how strict to be.
+4. Kernels let the same straight-line method draw curved boundaries, as if the data were lifted into more dimensions.
+5. Great on small, high-dimensional data; slow on very large datasets.
+
+The playground at the top trains the SVM with SMO step by step, with a linear or RBF kernel, and rings the support vectors as they appear.

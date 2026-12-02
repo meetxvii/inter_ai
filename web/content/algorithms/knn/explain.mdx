@@ -1,0 +1,104 @@
+<KeyIdea>
+
+k-nearest neighbours (kNN) predicts by asking the most similar past examples. To label something new, find the k known examples closest to it and let them vote. There is no training step at all: the “model” is simply the stored data.
+
+</KeyIdea>
+
+### The idea: you are like your neighbours
+
+A new family moves into town. Will they support the Blues or the Oranges? You know nothing about them except where they live. A sensible guess: look at the houses next door. If four of the five nearest households are Blues fans, guess Blues.
+
+That is the whole algorithm:
+
+1. Measure the distance from the new item to every stored example.
+2. Take the **k** closest ones: the nearest neighbours.
+3. For a category, let them vote. For a number (like a house price), average their values.
+
+“Distance” doesn’t have to be on a map. A film can be described by numbers (how much action, comedy, romance), a customer by age, income and visits per month. Close in those numbers means similar.
+
+<AskTheNeighbours />
+
+Press **Colour the whole map** to see the prediction at every spot. The borders wiggle around individual houses: kNN can draw any shape of boundary, because it never commits to a formula. It just remembers.
+
+### Lazy learning
+
+Most algorithms do their work up front: they study the data and squeeze it into a few numbers (weights, rules). kNN does nothing up front and all its work at prediction time. That’s why it’s called a **lazy learner**.
+
+This has a nice side. Adding new examples is instant (just store them), and the model never goes out of date. The downside: every prediction compares against *every* stored example. With a billion examples, that is slow, so real systems use clever indexes that find the nearest neighbours approximately without checking everyone.
+
+<Example title="“Customers who liked this also liked…”">
+
+An early, simple recommender: describe each user by the ratings they gave. To suggest films to you, find the users whose ratings are closest to yours and recommend what they loved that you haven’t seen. Your “neighbours” are people with similar taste, wherever they live.
+
+</Example>
+
+### How many neighbours?
+
+The choice of k matters a lot.
+
+- **k = 1** trusts a single neighbour. If that one house is an oddball (a Blues fan deep in Orange territory), every newcomer nearby gets the oddball’s answer. The model memorises the noise.
+- **A huge k** asks half the town. Local detail disappears; you end up predicting whichever team is biggest overall.
+
+<HowManyToAsk />
+
+The right k is found by trying several and checking accuracy on examples the model hasn’t seen (a *validation set*). With two classes, odd values of k avoid ties. A common refinement is **distance weighting**: closer neighbours get a bigger say than farther ones.
+
+This tension, between following the data too closely and not closely enough, has a name: the **bias–variance trade-off**. Small k: low bias, high variance (jumpy, sensitive to noise). Large k: high bias, low variance (stable, but too simple). You’ll meet it in every algorithm.
+
+### Distance only works if the units are fair
+
+kNN is only as good as its idea of “close”. If one input is measured in big numbers and another in small ones, the big one decides everything.
+
+<UnitsMatter />
+
+The fix is to **rescale** every input to a similar range before measuring distance, for example by subtracting the average and dividing by the spread (*standardising*). It is also worth dropping inputs that don’t matter: an irrelevant input adds random noise to every distance.
+
+### Too many dimensions
+
+With two or three inputs, nearest neighbours really are near. With hundreds of inputs, something strange happens: every point ends up roughly the same distance from every other point. “Nearest” stops meaning “similar”.
+
+<LostInSpace />
+
+This is the **curse of dimensionality**. For data with many raw inputs (images, text), kNN works badly on the raw numbers. It works well again after a neural network turns each item into a compact list of meaningful numbers (an *embedding*), where distance really does mean similarity.
+
+### Where you’ll meet it in real life
+
+<Example title="Searching by meaning">
+
+When you ask a chatbot about your company’s documents, or search photos for “dog on a beach”, the system turns your question and every document or photo into an embedding, then fetches the nearest neighbours. This *vector search* is kNN at enormous scale, done with approximate indexes so that it takes milliseconds.
+
+</Example>
+
+<Example title="Filling in missing values">
+
+A survey response is missing someone’s income. Find the five most similar respondents (same age band, job, region) and use their average. This **kNN imputation** is a common data-cleaning step.
+
+</Example>
+
+<Example title="Spotting the unusual">
+
+If a credit-card payment is far from all of a customer’s previous payments (unusual amount, place and time all at once), its distance to its nearest neighbours is large. That distance is a simple, effective fraud and anomaly score.
+
+</Example>
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Neighbour">A stored example close to the new one.</Term>
+<Term word="k">How many neighbours vote. Small k is jumpy, large k is blurry.</Term>
+<Term word="Distance metric">How “close” is measured: straight-line (Euclidean), city-block (Manhattan), or angle-based (cosine).</Term>
+<Term word="Lazy learner">A method that does no work until asked for a prediction.</Term>
+<Term word="Standardising">Rescaling each input to average 0 and spread 1, so no unit dominates.</Term>
+<Term word="Curse of dimensionality">With very many inputs, all points look equally far apart.</Term>
+<Term word="Bias–variance trade-off">Too simple (misses the pattern) versus too flexible (copies the noise).</Term>
+</Terms>
+
+### Recap
+
+1. kNN labels a new item by a vote (or average) of its k most similar stored examples.
+2. No training; all the work happens at prediction time, so big datasets need fast search indexes.
+3. k = 1 memorises noise, huge k blurs everything. Pick k by checking on unseen data.
+4. Rescale inputs first, or the one with the biggest numbers decides alone.
+5. It struggles with many raw inputs, and shines on good embeddings.
+
+The playground at the top lets you click anywhere, change k, switch between distance types and weighting, and see the boundary on every dataset.

@@ -1,0 +1,17 @@
+### A soft lookup
+
+Attention is a lookup that returns a blend instead of a single answer. You arrive with a query. Every item in memory has a key and a value. Compare the query with each key, turn the match scores into weights that add up to one, and return the weighted average of the values. Good matches dominate; poor matches barely count.
+
+In the playground's left panel the keys are points. Click to move the query: the lines to each key show its weight, and the blue dot is the blended output. Lower the temperature and the blend sharpens toward the single best match; raise it and everything gets averaged.
+
+### Self-attention
+
+In self-attention, every word in a sentence produces its own query, key and value, all learned from its embedding. Each word then gathers information from every other word that matches what it's looking for: a pronoun can pull in its noun, a verb its subject. The matrix on the right shows who attends to whom.
+
+Two details matter. Scores are divided by the square root of the vector size, otherwise the softmax saturates and stops learning. And for text generation, a causal mask stops each word from looking at the words after it.
+
+Try these:
+
+- Move the query between two keys and watch the weights trade off.
+- Set temperature to 0.1, then 5.
+- Turn on the causal mask: the upper triangle goes blank.

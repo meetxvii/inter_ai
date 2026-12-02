@@ -1,0 +1,84 @@
+<KeyIdea>
+
+A* (“A-star”) finds the shortest route from a start to a goal, exploring as little as possible. For every place it could explore next, it adds two numbers: how far it has already travelled to get there (**g**), and an optimistic guess of how far is left (**h**). It always explores the place with the smallest total. With a guess that never overestimates, it is guaranteed to find a shortest route, usually after looking at only a fraction of the map.
+
+</KeyIdea>
+
+### Finding a route
+
+Your phone finds a driving route across a country in a fraction of a second, among millions of road segments. A game character walks around walls toward you. A warehouse robot plans a path between shelves. All of these are **shortest-path search**: a map of places (nodes) connected by roads (edges) with lengths, a start and a goal.
+
+The simplest reliable method spreads out from the start in all directions, always extending the closest unexplored place first, like water flooding outward. This is **Dijkstra’s algorithm** (1959). It always finds the shortest route, but it explores everything closer than the goal, in every direction, including directly away from it.
+
+### Adding a sense of direction
+
+A* (1968) adds one ingredient: a **heuristic**, an educated guess of the distance remaining. On a grid, a natural guess is the straight-line or block-by-block distance to the goal, ignoring walls. Then for each waiting place:
+
+*f = g + h = (distance already travelled) + (guessed distance remaining)*
+
+A* always explores the waiting place with the smallest f. Places that lie in the general direction of the goal get explored first; places behind the start wait, possibly forever.
+
+<ThreeSearches />
+
+### The rule for a good guess
+
+The guarantee comes with one condition: the guess must never **overestimate** the remaining distance. Such a guess is called **admissible**. Straight-line distance works for road maps, because no road is shorter than a straight line. Block distance (Manhattan) works on grids where you can only move up, down, left and right.
+
+- A guess of zero turns A* back into Dijkstra: safe, but no sense of direction.
+- A good admissible guess explores much less and still finds a shortest route.
+- An exaggerated guess (say, three times the real distance) rushes toward the goal and explores even less, but loses the guarantee: it can settle for a longer route. Sometimes that trade is worth it, when “good enough, right now” beats “perfect, a bit later”.
+
+<DrawYourOwnMaze />
+
+<Example title="Why games love A*">
+
+Real-time strategy and role-playing games have to move many characters at once around walls, buildings and each other, dozens of times a second. A* on a grid or navigation mesh, often with tweaks like precomputed waypoints, has been the standard pathfinding tool in games for decades because it is fast, simple and predictable.
+
+</Example>
+
+### Beyond maps
+
+A* works on anything that can be described as states and moves with costs, not just physical maps:
+
+- **Puzzles**: solving a sliding-tile puzzle or a Rubik’s cube, where each state is an arrangement and each move costs 1.
+- **Robot motion planning**: states are joint angles or positions, edges are small safe movements.
+- **Planning in general**: scheduling, assembling, or any “sequence of steps from here to there” with a sensible estimate of remaining effort.
+
+The weak spot is memory: A* keeps every waiting place in a list, which can be enormous for huge state spaces. Variants such as IDA* trade time for memory.
+
+### Where you’ll meet it in real life
+
+<Example title="Route planners">
+
+Navigation apps build on these ideas, with heavy engineering on top: they precompute shortcuts across the road network (methods such as contraction hierarchies) and use clever lower-bound estimates, so that a cross-country query explores only a tiny part of the graph.
+
+</Example>
+
+<Example title="Robots and drones">
+
+Warehouse robots, robot vacuums and drones plan on grids or graphs of their surroundings with A* and its variants (like D* Lite, which re-plans quickly when new obstacles appear), then smooth the route for real movement.
+
+</Example>
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Graph">Places (nodes) connected by roads (edges), each with a cost.</Term>
+<Term word="g (cost so far)">The distance travelled from the start to a place.</Term>
+<Term word="h (heuristic)">A guess of the distance remaining to the goal.</Term>
+<Term word="f = g + h">The estimated total length of a route through that place.</Term>
+<Term word="Frontier (open list)">Places discovered but not yet explored.</Term>
+<Term word="Admissible">A guess that never overestimates; guarantees a shortest route.</Term>
+<Term word="Dijkstra’s algorithm">A* with a guess of zero; explores evenly in all directions.</Term>
+<Term word="Greedy best-first">Following the guess alone; fast but not guaranteed shortest.</Term>
+</Terms>
+
+### Recap
+
+1. A* explores the place with the smallest f = distance so far + guessed distance left.
+2. With a guess that never overestimates, it is guaranteed to find a shortest route.
+3. A better (but still honest) guess means less exploring.
+4. Zero guess gives Dijkstra; an exaggerated guess is faster but can miss the shortest route.
+5. It works for any problem phrased as states, moves and costs.
+
+The playground at the top steps through A* on editable maps with four heuristics, showing the frontier, explored cells and f-values.

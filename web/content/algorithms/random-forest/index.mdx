@@ -1,0 +1,22 @@
+### Many wrong trees, one good answer
+
+A single deep decision tree is a nervous model. It fits its training data almost perfectly, but change a few points and it can come out completely different. A random forest turns that weakness into a strength: grow lots of trees that are each a bit wrong in different ways, then let them vote.
+
+### Making the trees disagree
+
+Averaging only helps if the trees make different mistakes. Two tricks make sure of that.
+
+First, every tree trains on a bootstrap sample: the same number of rows drawn with replacement, so some rows appear twice and about a third are left out. Second, at every split a tree may only look at a random subset of the features, so a single dominant feature can't make every tree look alike.
+
+In the playground the small panel shows only the newest tree. It's jagged and a bit odd. The main plot is the average of all of them, and it's much smoother.
+
+### A free validation set
+
+The rows a tree never saw are its "out-of-bag" rows. Scoring each row with only the trees that missed it gives an honest accuracy estimate without holding data back. Watch the out-of-bag curve track the test curve.
+
+Adding more trees doesn't cause overfitting. The average just settles down, and after a few dozen trees there's little left to gain.
+
+Try these:
+
+- On noisy **Moons**, step to 1 tree, then keep going. Compare with the single-tree reference line.
+- Turn off bootstrap and use both features per split: every tree becomes identical, and the forest is no better than one tree.

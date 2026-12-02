@@ -1,0 +1,19 @@
+### Twenty questions with your data
+
+A decision tree classifies by asking yes/no questions, each about a single feature: "Is x below 0.3?" Every answer sends the point left or right until it reaches a leaf, and the leaf's majority class is the prediction. On the plane, each question is a straight horizontal or vertical cut, so the tree carves the space into rectangles.
+
+### How a question is chosen
+
+At each node, the tree tries every feature and every threshold. It keeps the cut that leaves the two sides as pure as possible, meaning each side is dominated by one class. Purity is measured with Gini impurity or entropy, and both say a 50/50 mix is worst. Then it repeats the same search inside each side.
+
+That's a greedy strategy: each cut is the best one right now, with no look-ahead. It's fast and usually good, but not optimal. Step through **XOR** and you'll see the first cut barely helps on its own, yet it sets up two perfect cuts underneath.
+
+### Knowing when to stop
+
+Left alone, a tree keeps splitting until every leaf is pure, which means memorising noise. Limit the depth, demand a minimum number of samples per leaf, or prune afterwards. Trees are also unstable: change a few points and the root question can change, taking the whole tree with it. That weakness is exactly what random forests fix.
+
+Try these:
+
+- Step through **Circles** and watch the staircase build up around the ring.
+- Set max depth to 10 and minimum leaf to 1 with noise 0.3, then compare train and test accuracy.
+- Compare **Gini** and **Entropy**: the trees are usually nearly identical.

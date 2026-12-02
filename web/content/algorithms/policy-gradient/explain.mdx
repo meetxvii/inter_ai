@@ -1,0 +1,85 @@
+<KeyIdea>
+
+Policy-gradient methods learn the behaviour directly. The agent keeps a **policy**: a probability for each action in each situation. After trying something, it nudges the probabilities: actions that turned out better than expected become more likely, actions that turned out worse become less likely. Repeat over many episodes and good behaviour emerges. The same idea, in more refined forms, trains robots, game agents, and the fine-tuning of chatbots from human feedback.
+
+</KeyIdea>
+
+### Learn what to do, not how good things are
+
+Q-learning learns a *score* for every move and then picks the best-scoring one. Policy gradient skips the scores: it learns the **probabilities of acting** directly. Think of a musician practising a passage. They don’t compute the value of every possible finger position; they repeat what sounded good and do less of what didn’t.
+
+This has real advantages:
+
+- It works naturally with **continuous actions** (how hard to press the brake, which angle to turn a robot joint), where “pick the highest-scoring action” is awkward.
+- The policy can stay **random on purpose**, which is sometimes optimal (as in rock–paper–scissors) and gives built-in exploration.
+- It can directly optimise a big neural network that outputs actions, such as a language model choosing its next word.
+
+### Do more of what worked
+
+The simplest policy-gradient method, **REINFORCE** (1992), works like this:
+
+1. Play a whole episode using the current probabilities.
+2. Look at the total reward that followed each action.
+3. For each action taken, nudge its probability up in proportion to how good that outcome was (and the other options down).
+
+<DoMoreOfWhatWorked />
+
+The “gradient” in the name is the direction to change the policy’s numbers that most increases the chance of the chosen action. Multiply it by how good the outcome was, and you get the update.
+
+### Better than expected, not just good
+
+Look at what happens without the baseline. If every reward is positive (a sale earns 1, no sale earns 0), every action that gets played is reinforced; the good ones just slightly more. Learning works, but slowly and noisily.
+
+The fix is to judge each result **relative to what you expected**: subtract a **baseline** (for example, the recent average reward). A result better than usual pushes its action up; worse than usual pushes it down. Same direction on average, far less noise. The quantity “reward minus baseline” is called the **advantage**, and nearly every modern method uses some form of it.
+
+### In the gridworld
+
+<PolicyInTheGrid />
+
+Notice how slow and noisy this is compared with Q-learning on a similar grid. Policy gradient only learns from whole episodes, and a single lucky or unlucky episode moves the probabilities a lot. That noise (*high variance*) is the method’s main weakness, and most improvements are about taming it:
+
+- **Actor–critic** methods train a second network, the **critic**, to estimate how good each state is, and use it as a smarter baseline.
+- **PPO** (proximal policy optimisation, 2017) limits how far each update can move the policy, so one strange batch can’t wreck it. It became the workhorse of applied RL.
+
+### Where you’ll meet it in real life
+
+<Example title="Teaching chatbots to be helpful (RLHF)">
+
+After pre-training on text, chat models such as InstructGPT and early versions of ChatGPT were fine-tuned with **reinforcement learning from human feedback**. People rank several answers; a reward model learns to predict those rankings; then the language model, acting as the policy, is updated with PPO so that its answers earn higher reward. Each word is an action, and a whole answer is an episode.
+
+</Example>
+
+<Example title="Games and robots">
+
+OpenAI Five learned to play the team video game Dota 2 at a professional level using PPO at massive scale (2018–2019). Robot hands, walking robots and drones are commonly trained with policy-gradient methods in simulation, then transferred to real hardware.
+
+</Example>
+
+<Example title="AlphaGo’s policy network">
+
+AlphaGo (2016) first learned to imitate expert Go moves, then improved its policy network by playing against itself with policy gradients, before combining it with tree search to beat the world champion Lee Sedol.
+
+</Example>
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Policy">The agent’s rule for acting: here, a probability for each action in each state.</Term>
+<Term word="Policy gradient">The direction to change the policy that most increases expected reward.</Term>
+<Term word="REINFORCE">The basic method: make actions more likely in proportion to the reward that followed.</Term>
+<Term word="Return">The total (discounted) reward from a point onward.</Term>
+<Term word="Baseline">What you expected to get; subtracting it reduces noise.</Term>
+<Term word="Advantage">How much better an outcome was than expected (reward − baseline).</Term>
+<Term word="Actor–critic">A policy (actor) plus a value estimator (critic) used as the baseline.</Term>
+<Term word="PPO">A popular, stable policy-gradient method that limits the size of each update.</Term>
+</Terms>
+
+### Recap
+
+1. Policy gradient learns action probabilities directly, instead of scoring every move.
+2. Actions followed by better-than-expected outcomes become more likely.
+3. A baseline (judging results against expectations) greatly reduces noise.
+4. It handles continuous actions and stays naturally exploratory, but learns slowly and noisily.
+5. Actor–critic and PPO tame the noise; PPO powers RLHF, game agents and robotics.
+
+The playground at the top runs REINFORCE on the gridworlds, with or without a baseline, showing move probabilities as arrows and the reward per episode.

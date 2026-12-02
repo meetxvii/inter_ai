@@ -1,0 +1,16 @@
+### Learn the behaviour directly
+
+Q-learning learns scores for moves and then picks the best. Policy gradient methods skip the scores: they learn the behaviour itself, as probabilities of taking each move in each situation.
+
+REINFORCE is the simplest. Play a whole episode by sampling moves from the current probabilities. Then look back. Every move that was followed by a good total reward becomes a bit more likely; moves followed by a bad total become less likely. Repeat for many episodes.
+
+### Noise, and the baseline that tames it
+
+One episode is a noisy judge. A good move can sit in an unlucky episode and get punished. So learning is slow and jumpy. The fix is a baseline: instead of "was the return good?", ask "was it better than usual?" Subtracting the average return doesn't change which direction is right on average, but it removes much of the noise. Toggle it in the playground and compare the return curves.
+
+Modern versions build on the same idea: actor-critic methods learn the baseline, and PPO, used to fine-tune chatbots with human feedback, limits how far each update can move the policy.
+
+Try these:
+
+- Train with and without the baseline and compare how steady the curve is.
+- Raise the learning rate: the policy can lock onto a bad route early.

@@ -1,0 +1,15 @@
+### Search with a sense of direction
+
+To find the shortest route, Dijkstra's algorithm explores outward from the start in order of distance travelled. It's guaranteed to find the best path, but it searches in every direction equally, including straight away from the goal.
+
+A* adds a guess. For each cell it considers the distance already travelled plus an estimate of the distance still to go, and always explores the cell where that total is smallest. On a grid, the straight-line or block distance to the goal makes a good estimate. The search leans toward the goal and explores far fewer cells.
+
+### The one rule for the guess
+
+As long as the estimate never overestimates the remaining distance, A* still finds the shortest path. An optimistic guess can't trick it into settling for a worse route. Inflate the guess and A* gets faster but greedier, and can return a longer path. The table in the playground shows that trade-off on whatever map you draw.
+
+Try these:
+
+- Compare **Dijkstra** and **Manhattan** on the open map: same path, very different numbers of explored cells.
+- Draw a long wall between start and goal and watch A* get fooled, then recover.
+- Try **Weighted ×3** on the maze: fewer expansions, sometimes a longer path.

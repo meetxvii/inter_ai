@@ -1,0 +1,21 @@
+### A line, then a squash
+
+Logistic regression starts like linear regression: a weighted sum of the features gives a score. A score can be any number, though, and we want a probability. The sigmoid squashes any score into the range 0 to 1: very negative scores become almost 0, very positive ones almost 1, and a score of zero becomes exactly 0.5.
+
+So the boundary between the two classes is wherever the score is zero, which is a straight line, or a flat plane in more dimensions. In the playground that's the ink line, and the shading shows how confident the model is on either side.
+
+### Learning by surprise
+
+The model is trained to make the observed labels as likely as possible. In practice, that means minimising cross-entropy: a penalty that is tiny when the model gave the true class a high probability and grows without limit when it was confidently wrong.
+
+That loss has a lovely property. Its gradient for each example is just the prediction minus the label. So the update says: push the weights toward the features of examples we got wrong, in proportion to how wrong we were.
+
+### Straight lines only, unless you help
+
+A linear boundary can't separate a ring from its centre. But you can give the model better features. Add squared terms and products, and the "line" becomes a curve in the original space. The model is still linear in its weights, and still trains the same way.
+
+Try these:
+
+- On **Circles**, compare **Raw** and **Quadratic** features.
+- On **Blobs** with zero noise, the classes separate perfectly. Watch the weights keep growing, then add an L2 penalty to stop them.
+- Raise the learning rate and watch the loss curve wobble.

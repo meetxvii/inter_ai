@@ -5,10 +5,15 @@ import { notFound } from "next/navigation";
 import { CheatSheet } from "@/components/algorithm/CheatSheet";
 import { CodePanel } from "@/components/algorithm/CodePanel";
 import { ExplainerVideos } from "@/components/algorithm/ExplainerVideos";
+import { QuizScore } from "@/components/exam/QuizScore";
 import { InterviewQA } from "@/components/algorithm/InterviewQA";
+import { LossGuide } from "@/components/algorithm/LossGuide";
 import { SlugLinks } from "@/components/algorithm/SlugLinks";
+import { ReadingModes } from "@/components/explain/ReadingModes";
+import { explainers } from "@/content/explainers.generated";
+import { lossLabs } from "@/content/losslabs.generated";
 import { playgrounds } from "@/content/playgrounds.generated";
-import { getModule, getModules } from "@/lib/content";
+import { getLosses, getModule, getModules, getQuiz } from "@/lib/content";
 import { FAMILIES } from "@/lib/content/types";
 
 export function generateStaticParams() {
@@ -23,7 +28,8 @@ export async function generateMetadata({ params }: PageProps<"/algorithms/[slug]
 
 /**
  * The one template every algorithm uses. Order (see docs/ARCHITECTURE.md §6):
- * header → playground → [explainer · intuition · code | cheat sheet rail] → interview Q&A → related
+ * header → playground → [explainer · intuition · code | cheat sheet rail] → losses & metrics (lab + cards)
+ * → interview Q&A → quiz link → related
  *
  * `params` is read inside <Suspense> (Next 16 + Partial Prefetching): the route gets one
  * URL-independent shell that navigates instantly, and each slug's content is prerendered.
@@ -51,7 +57,10 @@ async function Algorithm({ params }: Pick<PageProps<"/algorithms/[slug]">, "para
   const { meta } = mod;
 
   const { default: Content } = await mod.loadContent();
+  const Explain = mod.loadExplain ? (await mod.loadExplain()).default : null;
   const Playground = playgrounds[slug] ?? null;
+  const quizSize = getQuiz(slug).length;
+  const lossGuide = getLosses(slug);
 
   return (
     <article className="frame pb-24">
@@ -94,9 +103,24 @@ async function Algorithm({ params }: Pick<PageProps<"/algorithms/[slug]">, "para
             <h2 id="intuition-title" className="section-title mb-5">
               Intuition
             </h2>
-            <div className="prose-ai">
-              <Content />
-            </div>
+            {Explain ? (
+              <ReadingModes
+                simple={
+                  <div className="prose-ai">
+                    <Explain components={explainers[slug] ?? {}} />
+                  </div>
+                }
+                practitioner={
+                  <div className="prose-ai">
+                    <Content />
+                  </div>
+                }
+              />
+            ) : (
+              <div className="prose-ai">
+                <Content />
+              </div>
+            )}
           </section>
 
           {mod.codeFiles.length > 0 && (
@@ -114,12 +138,31 @@ async function Algorithm({ params }: Pick<PageProps<"/algorithms/[slug]">, "para
         </div>
       </div>
 
+      {lossGuide && <LossGuide guide={lossGuide} Lab={lossLabs[slug] ?? null} />}
+
       {meta.interview.length > 0 && (
         <section aria-labelledby="interview-title" className="mt-20">
           <h2 id="interview-title" className="section-title mb-3">
             Interview questions
           </h2>
           <InterviewQA items={meta.interview} />
+        </section>
+      )}
+
+      {quizSize > 0 && (
+        <section aria-labelledby="quiz-title" className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 border-y border-rule py-5">
+          <div className="min-w-0 flex-1">
+            <h2 id="quiz-title" className="text-lg font-bold">
+              Test yourself
+            </h2>
+            <p className="mt-0.5 text-sm text-ink-soft">
+              <span className="num">{quizSize}</span> multiple-choice questions, practice or exam mode.{" "}
+              <QuizScore slug={slug} compact />
+            </p>
+          </div>
+          <Link href={`/exam/${slug}`} prefetch={true} className="btn btn-primary h-11 px-5 text-base">
+            Take the quiz
+          </Link>
         </section>
       )}
 

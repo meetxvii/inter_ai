@@ -88,6 +88,63 @@ export default defineAlgorithm({
   interview: [],
 });
 `,
+  "quiz.ts": `import { defineQuiz } from "@/lib/content/types";
+
+// ~15 MCQs (≥3 per level), 4 distinct options each, no "all/none of the above"
+// (options are shuffled). content/quizzes.test.ts enforces the rules.
+export default defineQuiz([
+  {
+    type: "mcq",
+    id: "todo",
+    level: "basic",
+    q: "TODO",
+    options: ["TODO correct", "TODO distractor 1", "TODO distractor 2", "TODO distractor 3"],
+    answer: 0,
+    explain: "TODO",
+  },
+]);
+`,
+  "losses.ts": `import { defineLosses } from "@/lib/content/types";
+
+// "Loss functions & metrics" section: ≥1 objective group and ≥1 metric group, ≥5 entries,
+// each with formula, what, pros and cons. content/losses.test.ts enforces the rules.
+export default defineLosses({
+  intro: "TODO: what the loss is for this algorithm, in one or two sentences.",
+  tryThis: "TODO: one concrete thing to try in the lab, checked against the lab's numbers.",
+  groups: [
+    {
+      title: "Training losses",
+      kind: "objective",
+      entries: [
+        { id: "todo-loss", name: "TODO", formula: "$\\text{TODO}$", what: "TODO: what it measures and how it behaves.", pros: ["TODO"], cons: ["TODO"], standard: true },
+      ],
+    },
+    {
+      title: "Evaluation metrics",
+      kind: "metric",
+      entries: [
+        { id: "todo-metric", name: "TODO", formula: "$\\text{TODO}$", what: "TODO: what it measures and how it behaves.", pros: ["TODO"], cons: ["TODO"], standard: true },
+      ],
+    },
+  ],
+});
+`,
+  "losslab.tsx": `"use client";
+
+import { LabFrame } from "@/components/losslab/common";
+
+/**
+ * Loss lab: the same algorithm under each loss in losses.ts, scored on every metric.
+ * Reuse components/losslab (RegressionLossLab, MarginLossLab, SoftmaxLossLab, BinaryMetricsPanel, LossMatrix).
+ */
+export default function LossLab() {
+  return (
+    <LabFrame title="TODO" subtitle="TODO">
+      <p className="text-sm text-ink-soft">TODO: loss comparison</p>
+    </LabFrame>
+  );
+}
+`,
   "index.mdx": `TODO: the intuition in a few short paragraphs, then the key equations.
 
 $$

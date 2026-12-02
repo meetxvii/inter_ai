@@ -1,0 +1,93 @@
+<KeyIdea>
+
+Batch normalisation re-centres and re-scales the numbers flowing between layers, so each layer always receives inputs in a steady, comfortable range (average 0, spread 1), whatever the layers before it are doing. It uses the average and spread of the current mini-batch, then lets the network learn its own preferred scale and shift. Networks with it train faster, tolerate higher learning rates and care much less about their starting weights.
+
+</KeyIdea>
+
+### A moving target
+
+Picture a relay team where each runner adjusts their pace to the runner before. If the first runner suddenly speeds up, everyone downstream has to re-adjust. In a neural network, every layer learns to work with whatever range of numbers the previous layer sends it. But during training the previous layer keeps changing, so the range keeps shifting, and each layer is always chasing a moving target. Deep networks feel this most: small shifts early on compound into big swings later.
+
+Batch normalisation (2015) fixes the range at every layer.
+
+### Grading on a curve
+
+Teachers sometimes “grade on a curve”: raw marks are converted into how far each student is above or below the class average, in units of the typical spread. A 70 in a hard exam and an 85 in an easy one can end up meaning the same thing.
+
+Batch norm does exactly that for each neuron, using the current mini-batch as “the class”:
+
+1. Take the values one neuron produced for all examples in the batch.
+2. Subtract their average, so they are centred on zero.
+3. Divide by their spread (standard deviation), so the spread is 1.
+4. Multiply by a learned **scale (γ, gamma)** and add a learned **shift (β, beta)**.
+
+<NormaliseOneBatch />
+
+Step 4 matters. Forcing every neuron to “average 0, spread 1” might be the wrong range: a sigmoid, for example, would be stuck in its middle, almost-straight part. Because γ and β are learned, the network can choose any range it likes, including undoing the normalisation entirely if that’s best. What batch norm guarantees is that the range is controlled by two stable, learnable numbers rather than by the shifting behaviour of every earlier layer.
+
+### What it buys you
+
+<Rescue />
+
+- **Faster training with higher learning rates.** Because each layer’s inputs stay in range, larger steps don’t send things spiralling.
+- **Less sensitivity to initialisation.** A network started with weights a few times too large or too small still works.
+- **A mild regularising effect.** Each example is normalised with the statistics of whatever else happens to be in its batch, which adds a little noise, a bit like dropout.
+
+When it appeared, batch norm let image classifiers reach the same accuracy in a fraction of the training steps, and it quickly became a standard part of convolutional networks such as ResNets.
+
+<Example title="Why it works is still debated">
+
+The original paper explained the gains as reducing “internal covariate shift” (the moving target). Later research suggested the bigger effect is that it makes the error landscape smoother, so gradient steps are more predictable. Practitioners agree on the result even where theorists disagree on the reason.
+
+</Example>
+
+### Training versus using the model
+
+During training, the average and spread come from the current batch. But when the finished model is used, it might see one example at a time, with no batch to average over. So during training batch norm also keeps a **running average** of the statistics it has seen, and at prediction time it uses those fixed values instead.
+
+Forgetting to switch modes is a classic bug: in PyTorch, calling `model.eval()` before predicting switches batch norm to its stored statistics. Without it, the model’s answers depend on which other examples happen to be in the same batch.
+
+### Small batches break it
+
+<SmallBatchWobble />
+
+With tiny batches (2 or 4 examples, common when each example is a huge image or a long document), the batch average and spread are too noisy to be useful. Alternatives that don’t depend on the batch:
+
+- **Layer normalisation**: normalise across all the neurons of one example, instead of across the batch. This is what Transformers and large language models use (or its simpler cousin, **RMSNorm**).
+- **Group normalisation**: normalise across groups of channels within one image; popular for object detection with small batches.
+
+### Where you’ll meet it in real life
+
+<Example title="Image models">
+
+Convolutional networks for photos, medical scans and self-driving perception (ResNet, EfficientNet and many others) typically place a batch-norm layer after every convolution.
+
+</Example>
+
+<Example title="Language models">
+
+Every Transformer layer contains layer normalisation (or RMSNorm), a direct descendant of the batch-norm idea adapted for sequences and small batches.
+
+</Example>
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Normalisation">Shifting and scaling numbers to a standard range.</Term>
+<Term word="Mini-batch">The small group of examples processed together in one training step.</Term>
+<Term word="γ (scale) and β (shift)">Learned numbers that set each neuron’s final range after normalising.</Term>
+<Term word="Running statistics">Averages of batch means and spreads, used at prediction time.</Term>
+<Term word="Internal covariate shift">The original explanation: layers’ input ranges drifting during training.</Term>
+<Term word="Layer norm / RMSNorm">Normalisation within one example, used in Transformers.</Term>
+<Term word="Group norm">Normalisation within groups of channels; good for small batches.</Term>
+</Terms>
+
+### Recap
+
+1. Batch norm standardises each neuron’s outputs across the mini-batch, then applies a learned scale and shift.
+2. Each layer gets stable inputs, so training is faster and less fragile.
+3. It reduces sensitivity to initialisation and adds a little regularisation.
+4. At prediction time it uses running averages; switch the model to evaluation mode.
+5. With tiny batches use layer norm or group norm instead.
+
+The playground at the top compares activation histograms with and without batch norm through a deep network, and shows how batch statistics get noisier as batches shrink.

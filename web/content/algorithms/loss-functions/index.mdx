@@ -1,0 +1,14 @@
+### What counts as a bad mistake
+
+Training means "make the loss small", so the loss defines what a good model is. Two losses can see the same predictions and disagree completely about which errors matter.
+
+Squared error punishes a miss of 2 four times as much as a miss of 1, so it obsesses over the largest errors. Absolute error treats every unit of miss the same. That one difference decides what the model learns: the best single prediction under squared error is the average, under absolute error it's the median. Drag the outlier in the playground and watch the mean chase it while the median barely moves. Huber loss takes the middle road: squared for small misses, absolute for large ones.
+
+### Classification losses look at the margin
+
+For classification, the useful quantity is the margin: how confidently the score points in the right direction. Cross-entropy (logistic loss) keeps pushing until the model is confident, and never quite reaches zero. Hinge loss stops caring once the margin passes 1, which is how SVMs end up depending on only a few points. Focal loss turns the volume down on examples that are already easy, so a model facing a million easy negatives still learns from the hard ones.
+
+Try these:
+
+- Pull the outlier far away and compare MSE, Huber and MAE estimates.
+- In classification view, look at the gradients past margin 1: hinge's is zero, logistic's is small but not zero.

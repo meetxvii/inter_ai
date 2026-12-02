@@ -1,0 +1,21 @@
+### Bayes’ rule, simplified
+
+To classify a point, Naive Bayes asks two questions for each class. How common is this class overall? That's the prior. And how typical would this point be if it came from this class? That's the likelihood. Multiply the two, compare across classes, and the biggest wins. Bayes’ rule turns those products into proper probabilities.
+
+The hard part is the likelihood: describing how all the features vary together needs a lot of data. Naive Bayes sidesteps it by assuming the features are independent within each class. Each feature then gets its own simple distribution, and the likelihood is just their product.
+
+### What the shortcut looks like
+
+In the playground each class is described by a mean and a spread along each axis, so its shape is an ellipse lined up with the axes. It can never tilt, because tilting would mean the features are correlated. That's the naive assumption you can see.
+
+Fitting is just counting: averages and variances per class. No loop, no learning rate. It works remarkably well with very little data, and it's the classic first model for text, where every word is a feature.
+
+### Where it breaks
+
+Correlated features get counted twice, so the model becomes overconfident. And because each class is a single blob, shapes like interlocking moons are out of reach.
+
+Try these:
+
+- Set training points to 10. Naive Bayes still finds a sensible boundary.
+- Switch variance to **Shared**: the curved boundary becomes a straight line.
+- On **Moons**, the ellipses can't follow the curved shapes.

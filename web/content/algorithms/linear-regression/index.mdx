@@ -1,0 +1,21 @@
+### A weighted sum, tuned to the data
+
+Linear regression predicts a number by multiplying each feature by a weight and adding them up, plus a constant. With one feature that is just a line: a slope and an intercept.
+
+Which line? The one whose predictions are, on average, closest to the truth. We measure "closest" with the squared residual: the vertical gap between each point and the line, squared. Squaring keeps every gap positive, punishes big misses much more than small ones, and gives a smooth bowl-shaped loss with exactly one bottom.
+
+### Two ways down the bowl
+
+Because the bowl is perfectly shaped, there is a formula that jumps straight to its bottom: the normal equation. It is exact, and fine for a handful of features.
+
+With many features or lots of data, we walk downhill instead. Gradient descent looks at the slope of the bowl under its feet and steps against it. In the playground the dashed line is the formula's answer, and gradient descent is the solid line chasing it. The loss panel shows the path it takes across the bowl.
+
+### Where it breaks
+
+The square that makes the maths so neat is also the weakness. One far-off point contributes a huge squared error, so it drags the whole line toward itself. Huber loss stays square near zero but grows only linearly for large residuals, so outliers lose their leverage.
+
+Try these:
+
+- Pick **Linear with outliers**. Compare the slope under MSE and under Huber.
+- Pick **Curve** with a straight line, then switch features to **Quadratic**. The model is still "linear", because it is linear in its weights.
+- Raise the learning rate to 1.2 with MSE and watch the path bounce out of the bowl.

@@ -1,0 +1,17 @@
+### One small detector, everywhere
+
+An image is a grid of numbers. A fully connected layer would need a separate weight for every pixel of every input, and what it learned about a cat in the top-left corner would be useless in the bottom-right.
+
+A convolution uses a small grid of weights, the kernel, typically 3×3. Slide it across the image. At each position, multiply the kernel by the patch underneath and add up the nine products. The result is one number in the output, the feature map. The same nine weights are reused everywhere, so a detector learned once works anywhere in the image.
+
+Step through it in the playground and read the arithmetic at each position. A vertical-edge kernel produces large values exactly where the brightness changes from left to right, and near zero on flat areas.
+
+### Stacking up
+
+A CNN learns its kernels, many per layer. The first layer typically learns edges and colour blobs. The next combines edges into corners and textures, and later layers combine those into parts and objects. Pooling or stride shrinks the map along the way, so each unit in deeper layers sees a larger part of the image.
+
+Try these:
+
+- Run the **Sobel x** kernel over the **square** and see which sides light up, then try **Sobel y**.
+- Switch padding between **valid** and **same** and check the output size.
+- Paint some pixels and type your own kernel.

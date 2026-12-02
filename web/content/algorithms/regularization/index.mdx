@@ -1,0 +1,19 @@
+### When the model learns the noise
+
+Give a flexible network a small, noisy dataset and it will find a way to fit every point, including the ones that are just noise. The boundary grows wiggles around individual points, training loss keeps falling, and loss on new data starts to rise. That's overfitting, and the playground produces it in a few seconds.
+
+### Three ways to rein it in
+
+**Weight decay (L2)** adds a penalty for large weights. Wiggly boundaries need big weights, so the penalty quietly prefers smooth ones.
+
+**Dropout** switches off a random fraction of units at every training step. No unit can count on its neighbours being there, so the network spreads what it knows across many units. At test time every unit is on.
+
+**Early stopping** watches the held-out loss and keeps the weights from the moment it was lowest. Training long enough to overfit and then rewinding is the cheapest regulariser there is.
+
+All three trade a little training accuracy for a model that generalises. Too much of any of them and the model underfits instead.
+
+Try these:
+
+- Run with everything off and watch the test curve turn upward.
+- Add dropout 0.3, then L2 0.01, and compare the boundaries.
+- Turn on early stopping and see where it freezes.

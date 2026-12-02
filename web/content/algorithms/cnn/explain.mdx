@@ -1,0 +1,103 @@
+<KeyIdea>
+
+A convolutional neural network (CNN) looks at an image through small windows. A tiny pattern detector (a **filter**) slides across the whole picture, asking at every spot “does my pattern appear here?”. Early layers find edges and colours, later layers combine them into textures, parts and objects. Because the same filter is reused everywhere, CNNs need far fewer weights than ordinary networks and recognise a pattern wherever it appears.
+
+</KeyIdea>
+
+### A picture is a grid of numbers
+
+To a computer, a black-and-white image is a grid of brightness values: 0 for black, 1 for white. A colour photo is three grids, one each for red, green and blue. A phone photo has around 12 million pixels, so 36 million numbers.
+
+An ordinary neural network would connect every one of those numbers to every neuron in the first layer. That is wasteful: billions of weights. Worse, it would have to learn “cat ear in the top-left” and “cat ear in the bottom-right” as completely separate things. A CNN avoids both problems with one idea.
+
+### The sliding stencil
+
+Imagine a small 3×3 stencil with a number in each square. Put it on the top-left corner of the picture, multiply each pixel under it by the stencil’s number, and add the nine results. That sum is one output number. Slide the stencil one pixel to the right and repeat. Do this over the whole picture, and you get a new grid: a **feature map**, showing where in the image the stencil’s pattern appears.
+
+That sliding multiply-and-add is a **convolution**, and the stencil is a **filter** (or kernel).
+
+<SlideTheStencil />
+
+The numbers in the filter decide what it detects. Negative on the left and positive on the right finds vertical edges. A diagonal of positives finds diagonal lines. Equal weights blur. Image editors have used hand-made filters like these for decades (sharpen, blur, emboss). The breakthrough of CNNs is that the network **learns** its filters from examples, choosing whatever patterns help it recognise things.
+
+<DrawAndDetect />
+
+### Building up: edges → shapes → objects
+
+One convolution layer applies many filters (say 64), giving 64 feature maps: one for vertical edges, one for a particular colour change, one for a dot, and so on. The next layer applies filters to *those* maps, so it can detect combinations: corners, curves, stripes. Layers after that combine curves into eyes, wheels and letters, and those into faces, cars and words.
+
+Between some layers, **pooling** shrinks the maps, usually by keeping the largest value in each 2×2 block (*max pooling*). This keeps “a strong edge was somewhere around here” while dropping the exact position, and makes later layers cheaper. As the maps get smaller, each value summarises a bigger patch of the original image (its **receptive field** grows), until the last layers can see the whole object.
+
+At the end, a small ordinary network looks at the final feature maps and outputs the answer: “cat, 94%”.
+
+<Example title="What real CNN filters learn">
+
+When researchers visualise trained image networks, the first layer’s filters look strikingly like the edge and colour detectors found in the visual cortex of mammals: lines at different angles, colour blobs. Deeper layers respond to textures (fur, mesh), then parts (eyes, wheels), then whole objects.
+
+</Example>
+
+### Why sharing a filter is so powerful
+
+<WeightsCount />
+
+Reusing the same filter at every position (**weight sharing**) gives two gifts:
+
+- **Far fewer weights**, so the network trains with less data and less memory, and doesn’t overfit as easily.
+- **Translation equivariance**: if the cat moves 50 pixels to the left, its ear-detector responses move 50 pixels too, without anything being relearned. With pooling, the final answer barely changes at all.
+
+### Settings you’ll see
+
+- **Filter size**: usually 3×3. Two stacked 3×3 layers see a 5×5 area with fewer weights than one 5×5 filter.
+- **Stride**: how far the filter jumps each step. Stride 2 halves the map size.
+- **Padding**: adding a border of zeros so the output keeps the input’s size.
+- **Channels**: how many filters (feature maps) a layer has.
+
+### A short history
+
+- **1989–1998**: Yann LeCun’s LeNet read handwritten digits; versions of it read millions of cheques in US banks.
+- **2012**: AlexNet, a much deeper CNN trained on GPUs, won the ImageNet image-recognition challenge by a huge margin and kicked off the deep-learning boom.
+- **2015**: ResNets with residual connections reached over 100 layers, and on ImageNet reported error rates below the often-quoted human-level estimate.
+- Since 2020, **Vision Transformers** compete with CNNs on images, and many modern systems mix both ideas.
+
+### Where you’ll meet it in real life
+
+<Example title="Your phone’s camera">
+
+Face detection for focusing, portrait-mode background blur, night-mode noise reduction and photo search (“dog”, “beach”) all use convolutional networks, small enough to run on the phone itself.
+
+</Example>
+
+<Example title="Medicine">
+
+CNNs read X-rays, retina photos (screening for diabetic eye disease) and skin-lesion images. In some tasks they match specialist performance, usually as a second pair of eyes for a doctor rather than a replacement.
+
+</Example>
+
+<Example title="Beyond photos">
+
+Anything grid-shaped works: spectrograms of sound (speech recognition, music tagging), satellite images, game boards (AlphaGo’s networks were CNNs looking at the Go board), and 1-D convolutions over sensor signals or DNA sequences.
+
+</Example>
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Convolution">Sliding a small filter over the input, multiplying and adding at every position.</Term>
+<Term word="Filter (kernel)">The small grid of learned weights that detects one pattern.</Term>
+<Term word="Feature map">The output grid: where the filter’s pattern was found.</Term>
+<Term word="Channel">One feature map; colour images start with 3 (red, green, blue).</Term>
+<Term word="Stride / padding">How far the filter jumps / zeros added around the border.</Term>
+<Term word="Pooling">Shrinking a map by keeping the max (or average) of each block.</Term>
+<Term word="Receptive field">How much of the original image one value can “see”.</Term>
+<Term word="Weight sharing">Using the same filter everywhere in the image.</Term>
+</Terms>
+
+### Recap
+
+1. A CNN slides small learned filters across an image to find patterns wherever they appear.
+2. Each filter produces a feature map; a layer has many filters.
+3. Stacked layers (with pooling) build up from edges to parts to objects.
+4. Weight sharing slashes the number of weights and makes detection position-independent.
+5. CNNs power most image, and many sound and signal, applications.
+
+The playground at the top steps a convolution one position at a time, with stride, padding, ReLU and max pooling, on several images and filters.

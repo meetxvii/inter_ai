@@ -1,0 +1,16 @@
+### The bend in every layer
+
+A layer computes a weighted sum, which is a straight-line operation. Stack straight-line operations and you still get a straight line. The activation function adds a bend after every layer, and those bends, stacked, let the network draw curves.
+
+### What the slope does to learning
+
+During training, the error signal travels backwards and gets multiplied by the activation's slope at every layer it passes. If that slope is small, the signal shrinks a little at each step and the early layers barely learn. The sigmoid's slope is never more than a quarter, so a deep sigmoid network can barely train its first layers.
+
+ReLU has slope exactly one for positive inputs and zero for negative ones. Signals pass through unchanged, which is why it made deep networks practical. Its weakness is the zero side: a unit stuck on negative inputs stops learning altogether. Leaky ReLU, GELU and SiLU soften that.
+
+The right-hand chart in the playground pushes a gradient back through a deep random network for every activation at once. Lines falling to the floor are vanishing gradients.
+
+Try these:
+
+- Set depth to 30 and compare **Sigmoid** with **ReLU**.
+- Switch initialisation to **Xavier for all** and watch ReLU's gradient start to shrink too: activation and initialisation go together.

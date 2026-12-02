@@ -1,0 +1,16 @@
+### Assume the opponent is perfect
+
+In a two-player game, a good move is one that still works when your opponent answers as well as possible. Minimax makes that literal. It looks at every move you could make, every reply, every reply to that, all the way to the end of the game. Then it works backwards: on your turns it takes the best outcome, on the opponent's turns the worst. The move with the best guaranteed outcome wins.
+
+In the playground every empty square shows that guaranteed outcome for the player to move. Tic-tac-toe is small enough to search completely, which is why the computer never loses.
+
+### Skipping what can't matter
+
+Most of that search is wasted. Suppose one move already guarantees a draw. While checking a second move, you find an opponent reply that makes you lose. You don't need the rest of the replies: the opponent will never let you do better than that, so the second move is already worse. Alpha-beta pruning keeps track of these guarantees and skips such branches. It gives exactly the same answer while searching far fewer positions, especially if the best moves are tried first. The table shows the savings for the current position.
+
+Real games like chess can't be searched to the end, so engines stop at a fixed depth and score the position with an evaluation function instead.
+
+Try these:
+
+- Load **must block** and see which squares lose.
+- Compare node counts on the empty board: plain minimax versus alpha-beta with move ordering.

@@ -1,0 +1,16 @@
+### A forger and a detective
+
+A GAN trains two networks against each other. The **generator** is a forger: it takes random noise and turns it into a sample. The **discriminator** is a detective: it looks at a sample and estimates the chance that it's real.
+
+Each round, the detective studies some real samples and some forgeries and gets a little better at telling them apart. Then the forger adjusts so its forgeries fool the improved detective. Neither ever sees a formula for the data. The forger learns only from the detective's verdicts, yet if the game goes well, its forgeries end up indistinguishable from the real thing.
+
+In the playground everything is one-dimensional, so you can see it all: the real distribution as bars, the forger's distribution as a line, and the detective's belief across the number line. Wherever the forger puts too much mass, the detective's belief drops, pushing it elsewhere.
+
+### When the game goes wrong
+
+The balance is delicate. A detective that's too strong gives the forger nothing useful to learn from; too weak, and anything passes. A common failure is **mode collapse**: with two or three real bumps, the forger often finds that covering one of them is enough to fool the detective, and stops there.
+
+Try these:
+
+- Train on **one bump**: the generated line should settle onto the bars.
+- Try **three bumps** and watch for bumps the generator never covers.

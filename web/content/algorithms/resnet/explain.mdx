@@ -1,0 +1,76 @@
+<KeyIdea>
+
+A residual network (ResNet) adds a shortcut around every block of layers: the block’s input is passed straight through and added to the block’s output. So each block only has to learn a small *edit* to what it received, instead of rewriting everything. That simple change let networks go from about 20 layers to over 100 (later 1,000), and the same shortcut now sits inside every Transformer.
+
+</KeyIdea>
+
+### The puzzle: deeper got worse
+
+By 2015, deeper networks were known to be better at recognising images, up to a point. Researchers tried stacking more and more layers, and found something odd: past roughly 20 layers, the deeper network did *worse*, and not just on new data, but on its own training data.
+
+That shouldn’t happen. A 56-layer network can always copy a 20-layer one: let the first 20 layers do the same job and make the remaining 36 simply pass their input through unchanged. So the deeper network is never *less capable*. The problem was that training couldn’t find that solution. Learning to do “nothing” (to pass the input through exactly) turns out to be surprisingly hard for a stack of ordinary layers.
+
+### The fix: edit, don’t rewrite
+
+A **residual block** computes some layers, f(x), and then *adds the original input back*:
+
+*output = x + f(x)*
+
+The “+ x” is the **shortcut** (or *skip connection*). Now doing nothing is easy: just make f(x) close to zero. And doing something useful means learning a small correction on top of what’s already there. Each block becomes an editor making tracked changes, not an author rewriting the document from scratch.
+
+<EditNotRewrite />
+
+### An express lane for learning
+
+The shortcut helps training in a second, even more important way. During backpropagation, the learning signal flows backwards through the network. In a plain network it must pass through every layer, getting multiplied by each one’s weights and slopes, and it fades (the vanishing gradient problem). With shortcuts, the “+ x” passes the signal straight back as well, so it reaches early layers at full strength, however many blocks there are.
+
+<ExpressLane />
+
+Put the two together and deep networks become trainable:
+
+<TrainingRace />
+
+<Example title="ImageNet 2015">
+
+Kaiming He and colleagues at Microsoft Research won the 2015 ImageNet competition with a 152-layer ResNet, roughly eight times deeper than the previous year’s best networks. On the classification task it reported a top-5 error of about 3.6%, below the often-quoted estimate for human performance on that benchmark. The paper became one of the most cited in all of science.
+
+</Example>
+
+### What a block looks like
+
+A typical ResNet block for images: convolution → batch norm → ReLU → convolution → batch norm, then add the shortcut, then ReLU. When a block changes the size of the feature maps (fewer pixels, more channels), the shortcut uses a cheap 1×1 convolution to reshape x so the two can be added.
+
+Deeper ResNets use a “bottleneck” block: a 1×1 convolution to shrink the channels, a 3×3 convolution, then a 1×1 to expand back. Same idea, cheaper to compute.
+
+### The shortcut is everywhere now
+
+- **Transformers** (GPT, BERT, LLaMA and the rest) wrap every attention layer and every feed-forward layer in a residual connection. A modern language model is essentially a tall stack of residual blocks.
+- **U-Nets**, used in medical image segmentation and in diffusion models that generate images, use long skip connections from the early layers to the late ones.
+- **DenseNets** connect every layer to every later layer, an extreme version of the same idea.
+
+<Example title="A useful way to think about Transformers">
+
+Researchers who study how language models work often describe the shortcut path as a “residual stream”: a running notepad that flows up through the layers. Each attention or MLP block reads from the notepad and writes a small addition back. Nothing is overwritten; information added at layer 3 is still available at layer 40.
+
+</Example>
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Residual connection (skip connection, shortcut)">Adding a block’s input to its output.</Term>
+<Term word="Residual">What the block learns: the difference between the desired output and its input.</Term>
+<Term word="Identity mapping">Passing the input through unchanged; easy with a shortcut.</Term>
+<Term word="Degradation problem">Deeper plain networks training worse than shallower ones.</Term>
+<Term word="Bottleneck block">1×1 → 3×3 → 1×1 convolutions; a cheaper residual block.</Term>
+<Term word="Residual stream">The running sum through a network’s shortcuts, especially in Transformers.</Term>
+</Terms>
+
+### Recap
+
+1. Plain networks got worse past a certain depth, even on training data.
+2. A residual block outputs x + f(x), so each block learns a small edit and “do nothing” is easy.
+3. Shortcuts carry the learning signal straight back, so early layers keep learning.
+4. ResNets made 100+ layer networks practical and won ImageNet 2015.
+5. Residual connections are now a standard part of almost every deep architecture, including every Transformer.
+
+The playground at the top trains a plain and a residual deep network side by side on the same data, and shows the gradient reaching each block.

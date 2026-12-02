@@ -1,0 +1,90 @@
+<KeyIdea>
+
+Minimax is how a computer plays a two-player game perfectly: look at every possible move, every possible reply, every reply to that, and so on to the end, and assume both sides always choose their best option. You pick the move whose worst case is best. **Alpha-beta pruning** gets exactly the same answer while skipping whole branches that can’t possibly change it, often saving the vast majority of the work.
+
+</KeyIdea>
+
+### Thinking ahead
+
+“If I go here, they’ll go there, then I can…” Every chess, checkers or tic-tac-toe player reasons like this. Minimax makes it exact. Picture the game as a **tree**: the current position at the top, one branch for each legal move, and below each, branches for each reply, all the way down to finished games (win, draw or loss).
+
+Now work upward from the bottom:
+
+- At positions where **you** move, you’ll choose the child that is best for you: take the **maximum**.
+- At positions where your **opponent** moves, assume they’ll choose the child that is worst for you: take the **minimum**.
+
+The value that reaches the top tells you the result with perfect play from both sides, and which move achieves it. That’s why it’s called minimax: you maximise, assuming the opponent minimises.
+
+<PlayPerfectOpponent />
+
+### The problem: game trees are enormous
+
+Tic-tac-toe is small: the full tree from an empty board has about half a million positions. Chess has roughly 30 legal moves per turn; looking 10 moves ahead (5 for each side) means around 30¹⁰, about 600 trillion positions. Searching everything is hopeless.
+
+### Alpha-beta pruning: skip what can’t matter
+
+Suppose you’re comparing two moves. The first one, you’ve worked out, guarantees at least a draw. Now you start examining the second, and the very first reply you check lets your opponent force a win. You can stop examining the second move right there: whatever else is in that branch, your opponent will pick that winning reply, so the second move can’t beat the draw you already have. That cut is **pruning**.
+
+Alpha-beta keeps two running bounds as it searches: **alpha**, the best score you’re already guaranteed, and **beta**, the best score the opponent is already guaranteed. Whenever a branch can’t fall between them, it is skipped.
+
+<HowMuchPruningSaves />
+
+The result is identical to full minimax. Only the effort changes. With good **move ordering** (trying strong moves first, often using what a quicker, shallower search found), alpha-beta can search roughly twice as deep as plain minimax in the same time.
+
+### Real games: stop early and estimate
+
+For games like chess, even alpha-beta can’t reach the end. So engines search to a fixed depth and then **estimate** how good the position is with an **evaluation function**: material count (a queen is worth about 9 pawns), king safety, piece activity, and so on. The quality of that estimate, and how deep the search goes, decide the engine’s strength.
+
+Practical engines add many refinements: **iterative deepening** (search depth 1, then 2, then 3…, using each result to order moves for the next), keeping a table of already-evaluated positions, and searching tactically sharp positions (captures in progress) a bit deeper.
+
+<Example title="Deep Blue vs Kasparov (1997)">
+
+IBM’s Deep Blue beat world chess champion Garry Kasparov in a six-game match in 1997 using alpha-beta search on custom hardware, examining around 200 million positions per second, with a hand-tuned evaluation function. Modern engines like Stockfish still use alpha-beta search, now combined with a small neural network for evaluation.
+
+</Example>
+
+### Assumptions to keep in mind
+
+- **Two players, taking turns, opposite goals** (zero-sum). One side’s gain is the other’s loss.
+- **Perfect information**: both sides see the whole board. Card games with hidden hands (poker) need other methods.
+- **A rational opponent**: minimax assumes the opponent plays their best. Against a weak player it might choose a safe draw where a trap would have won.
+- **No randomness**. Games with dice (backgammon) need *expectiminimax*, which averages over the dice outcomes.
+
+When the tree is too big even with pruning and there is no good evaluation function, as in Go, **Monte Carlo tree search** takes over (see the MCTS page).
+
+### Where you’ll meet it in real life
+
+<Example title="Game AI">
+
+Chess, checkers, Connect Four, Othello and many puzzle and board-game apps use minimax with alpha-beta. Checkers was fully solved in 2007 (perfect play is a draw) by a team that combined deep search with huge endgame databases.
+
+</Example>
+
+<Example title="Worst-case planning">
+
+The same “assume the other side does its worst” reasoning appears in security (planning defences against an adversary), robust decision making, and the training of some AI systems against an adversary.
+
+</Example>
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Game tree">All positions reachable from the current one, branching by moves.</Term>
+<Term word="Minimax value">The result of a position if both sides play perfectly from it.</Term>
+<Term word="Ply">One move by one player (half a full move in chess terms).</Term>
+<Term word="Evaluation function">An estimate of who’s winning, used when search must stop early.</Term>
+<Term word="Alpha / beta">The scores each side is already guaranteed during the search.</Term>
+<Term word="Pruning">Skipping branches that can’t change the result.</Term>
+<Term word="Move ordering">Trying likely-best moves first so more can be pruned.</Term>
+<Term word="Iterative deepening">Searching depth 1, 2, 3…, reusing each result.</Term>
+</Terms>
+
+### Recap
+
+1. Minimax searches the game tree, maximising on your turns and minimising on the opponent’s.
+2. The value at the top is the result under perfect play; it tells you the best move.
+3. Full trees are enormous; alpha-beta prunes branches that can’t matter, with the same answer.
+4. Good move ordering makes pruning far more effective.
+5. Real engines stop at a depth and use an evaluation function; Go-like games need MCTS.
+
+The playground at the top shows the minimax values of each move on several tic-tac-toe puzzles, and counts the positions examined by minimax and alpha-beta.

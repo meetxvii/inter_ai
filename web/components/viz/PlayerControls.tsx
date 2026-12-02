@@ -4,6 +4,7 @@ import { SPEEDS, type Stepper } from "@/lib/engine/useStepper";
 
 /** Standard transport for every playground: reset, step back, play/pause, step, speed, scrubber. */
 export function PlayerControls<S>({ run, stepLabel = "Step" }: { run: Stepper<S>; stepLabel?: string }) {
+  const finished = run.done && !run.playing;
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
       <div className="flex items-center gap-1.5" role="group" aria-label="Playback">
@@ -17,8 +18,19 @@ export function PlayerControls<S>({ run, stepLabel = "Step" }: { run: Stepper<S>
             <path d="M10 2 4 7l6 5z" fill="currentColor" />
           </svg>
         </button>
-        <button className="btn btn-primary" onClick={run.toggle} disabled={run.done && !run.playing}>
-          {run.playing ? "Pause" : "Play"}
+        {/* A finished run offers Replay instead of going dead (a greyed-out Play looked broken). */}
+        <button
+          className="btn btn-primary"
+          onClick={
+            finished
+              ? () => {
+                  run.reset();
+                  run.play();
+                }
+              : run.toggle
+          }
+        >
+          {run.playing ? "Pause" : finished ? "Replay" : "Play"}
         </button>
         <button className="btn" onClick={() => run.forward(1)} disabled={run.done} aria-label="Step forward" title="Step forward">
           <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
@@ -52,6 +64,11 @@ export function PlayerControls<S>({ run, stepLabel = "Step" }: { run: Stepper<S>
           aria-label="Scrub through history"
         />
       </label>
+      {finished && (
+        <p role="status" className="w-full text-sm text-ink-soft">
+          Finished after {run.step.toLocaleString("en-US")} {stepLabel.toLowerCase()}s. Press <span className="font-semibold text-ink">Replay</span> to run it again, or change a setting.
+        </p>
+      )}
     </div>
   );
 }

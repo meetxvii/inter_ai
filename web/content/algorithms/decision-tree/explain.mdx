@@ -1,0 +1,107 @@
+<KeyIdea>
+
+A decision tree is a flowchart of yes/no questions learned from data. “Is income above 45k? Yes. Is debt below 30%? Yes. Approve.” The computer chooses each question by trying every possible one and keeping the one that best splits the examples into pure groups. It is the most human-readable model in machine learning.
+
+</KeyIdea>
+
+### A game of twenty questions
+
+In “twenty questions”, a good player doesn’t ask “is it a penguin?” first. They ask “is it alive?”, a question that splits the possibilities roughly in half. Each good question cuts the uncertainty down until the answer is obvious.
+
+A decision tree learns to play that game with data. Take a bank’s past loans: for each one we know the applicant’s income, their existing debt, and whether the loan was repaid. The tree’s job is to find questions that separate “repaid” from “defaulted”.
+
+### Picking a good question
+
+A question is good if the groups it creates are **pure**: mostly one outcome each. A question that leaves both groups half-and-half has taught you nothing.
+
+To compare questions, the tree measures **messiness** (impurity). The most common measure is **Gini impurity**: if you picked two loans at random from a group, how likely are they to have different outcomes? A pure group scores 0; a 50/50 group scores 0.5. The best question is the one that lowers the average messiness the most. That drop is called the **information gain**.
+
+<FirstQuestion />
+
+The computer finds the best question by brute force: for every input, it tries every possible cut point between two neighbouring values, and keeps the winner. That sounds slow, but with sorting it is quick, even for millions of rows.
+
+### Then ask again, inside each group
+
+After the first question, each group is treated as a fresh problem. The tree asks the best question *within* the “yes” group, then within the “no” group, and so on. On a map this keeps cutting boxes into smaller boxes, always with straight lines parallel to the axes, because every question is about one input at a time.
+
+<GrowTheTree />
+
+Each final box is a **leaf**. A new applicant follows the questions from the top (the **root**) down to a leaf, and gets that leaf’s answer: the most common outcome among the training loans that ended there. The percentage in the leaf doubles as a probability.
+
+<Example title="Explaining a decision">
+
+If a loan is declined, the bank can read the path out loud: “your income is below 44k and your existing debt is above 31%”. Few other models can justify a single decision this plainly, which is why trees are popular wherever decisions must be explained to customers, auditors or courts.
+
+</Example>
+
+### When to stop asking
+
+Left alone, a tree keeps splitting until every leaf is perfectly pure, even if that means a leaf for a single unusual loan. That tree is 100% right on the loans it learned from and noticeably worse on new ones. It has memorised quirks rather than learned the rule: **overfitting**.
+
+<HowDeep />
+
+Ways to stop it, all of which you’ll see as settings in real libraries:
+
+- **Limit the depth**: at most, say, 5 questions in a row.
+- **Require enough examples per leaf**: no leaf with fewer than 20 loans.
+- **Require a real improvement**: only split if messiness drops by a meaningful amount.
+- **Prune**: grow the full tree, then cut back branches that don’t help on held-out data.
+
+### Strengths and weaknesses
+
+Trees have a set of advantages no other model quite matches:
+
+- **Readable**: a small tree is a flowchart anyone can follow.
+- **No preparation**: they don’t care about units or scaling (income in rupees or dollars gives the same tree) and handle mixed inputs: numbers, categories, yes/no.
+- **Interactions for free**: “high income matters only if debt is low” is just one question inside another.
+
+And some real weaknesses:
+
+- **Unstable**: change a few training examples and the first question can change, and the whole tree below it with it.
+- **Blocky**: every boundary is a staircase of horizontal and vertical lines, so a simple diagonal boundary needs many steps.
+- **Overfits easily**, as you saw.
+
+Those weaknesses are exactly what **random forests** and **gradient boosting** fix, by combining hundreds of trees. Those two methods win more competitions on table-shaped data than any other approach, and every one of them is built from the trees on this page.
+
+### Where you’ll meet it in real life
+
+<Example title="Medical triage">
+
+Emergency departments use simple decision rules, some of them found with tree methods, to decide who needs a scan or urgent care: “Is the patient over 65? Is blood pressure below X?” A rule a nurse can apply in 30 seconds beats a perfect model nobody can use.
+
+</Example>
+
+<Example title="Customer service and troubleshooting">
+
+“Is the light on? Yes. Is it blinking? No. Unplug the router.” Support scripts are hand-written decision trees. Learned trees can suggest better ones from records of which fixes actually worked.
+
+</Example>
+
+<Example title="Finding the segments that matter">
+
+A marketing team fits a shallow tree to predict which customers cancel. Even if they never deploy it, the first two or three questions (“on a monthly plan and contacted support more than 3 times”) tell them where to look.
+
+</Example>
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Root">The first question.</Term>
+<Term word="Node / split">A question in the tree: one input compared with a cut point.</Term>
+<Term word="Leaf">A final box that gives the prediction.</Term>
+<Term word="Depth">The longest chain of questions from root to leaf.</Term>
+<Term word="Gini impurity">Messiness: the chance two random members of a group have different labels.</Term>
+<Term word="Entropy / information gain">Another messiness measure, from information theory, and how much a split reduces it.</Term>
+<Term word="Pruning">Cutting back branches that don’t help on new data.</Term>
+<Term word="CART">Classification And Regression Trees, the standard algorithm used here (and in scikit-learn).</Term>
+</Terms>
+
+### Recap
+
+1. A decision tree is a learned flowchart of yes/no questions, each about one input.
+2. Each question is chosen by trying every cut and keeping the one that makes the groups purest.
+3. Splitting repeats inside each group, carving the space into boxes.
+4. Fully grown trees memorise noise; limit depth or leaf size, or prune.
+5. Trees are readable and need no scaling, but are unstable and blocky. Forests and boosting fix that.
+
+The playground at the top grows a tree split by split on the shared datasets, with Gini or entropy and depth limits. Try the circles dataset and count how many boxes it takes to draw a round boundary.

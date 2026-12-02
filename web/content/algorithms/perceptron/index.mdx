@@ -1,0 +1,17 @@
+### A neuron that learns from mistakes
+
+The perceptron adds up its inputs, each multiplied by a weight, and fires if the total is above zero. That's one side of a straight line versus the other.
+
+Learning is just as simple. Show it one example at a time. If it's right, do nothing. If it's wrong, nudge the weights toward that example, so next time it lands on the correct side. In the playground, watch the boundary jump only when the ringed point is misclassified.
+
+### When it works, and when it never stops
+
+If some straight line can separate the classes, the perceptron is guaranteed to find one after a limited number of mistakes. It won't find the best line, just the first that works.
+
+If no line exists, as with XOR, it never settles: fixing one mistake creates another, forever. That limitation stalled neural networks for a decade, until hidden layers and backpropagation fixed it.
+
+Try these:
+
+- **Blobs** with zero noise: count the epochs until there are no mistakes.
+- **XOR**: mistakes never reach zero.
+- Change the seed: the visit order changes which line it settles on.

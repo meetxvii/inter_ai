@@ -1,0 +1,22 @@
+### Memory that's protected by default
+
+A plain RNN rewrites its whole hidden state at every step by pushing it through the same weights, so old information gets mangled step by step. The LSTM adds a separate memory track, the cell state, that runs straight through time and is only changed in controlled ways.
+
+Three gates do the controlling, each a number between 0 and 1 that the network computes from the current input and state:
+
+- the **forget gate** decides how much of the memory to keep,
+- the **input gate** decides how much new information to write,
+- the **output gate** decides how much of the memory to reveal.
+
+When the forget gate sits near 1 and the input gate near 0, the memory passes through untouched. Because the update is a simple *addition*, the gradient flowing back along the cell state isn't repeatedly multiplied by weight matrices either. That's what lets LSTMs learn dependencies hundreds of steps long.
+
+### The GRU
+
+The GRU simplifies the design: one update gate decides how much to overwrite the state with something new, and the rest is kept. Fewer parameters, usually similar results.
+
+The playground runs the same memory test on all three. A value is written at step 3; can the model still hold it at step 35?
+
+Try these:
+
+- Lower the LSTM forget-gate bias from 6 to 1: memory starts leaking.
+- Raise the vanilla RNN's weight toward 1: does it ever hold the value cleanly?

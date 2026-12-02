@@ -1,0 +1,95 @@
+<KeyIdea>
+
+An LSTM (long short-term memory) is a recurrent cell with a separate memory lane and three learned **gates** that decide, at every step, what to forget, what to write, and what to reveal. Because keeping a memory is just “multiply by almost 1”, information and learning signals can survive hundreds of steps. The GRU is a slimmer version with two gates. Together they powered speech recognition and translation for most of the 2010s.
+
+</KeyIdea>
+
+### The problem they solve
+
+A plain RNN overwrites its whole summary at every step: squash the old summary, mix in the new input, squash again. Old information fades fast, and the learning signal fades with it, so a plain RNN can’t learn that a word 50 steps ago matters now (see the RNN page).
+
+In 1997, Sepp Hochreiter and Jürgen Schmidhuber proposed a different design: give the cell a protected memory that is changed only by deliberate, controlled operations.
+
+### A conveyor belt with three gates
+
+Picture a conveyor belt running through the cell, carrying the **cell state**: the long-term memory. At each step, three gates act on it:
+
+1. **Forget gate**: how much of the current memory to keep. 100% keeps everything, 0% wipes it.
+2. **Input gate**: how much new information to write onto the belt.
+3. **Output gate**: how much of the memory to reveal to the rest of the network right now (the **hidden state**, the cell’s output).
+
+Each gate is a number between 0 and 1, computed by a small sigmoid layer from the current input and the previous output. The network *learns* when to open and close each gate.
+
+<GateControls />
+
+The key line is the memory update: *new memory = forget × old memory + input × new information*. It is an addition, not a rewrite. If the forget gate is near 1 and the input gate near 0, the memory passes through untouched, step after step. That’s also what saves the learning signal: going backwards through “keep” steps, it is multiplied by nearly 1 rather than shrinking. (The residual connections of ResNets use the same trick, discovered independently years later.)
+
+<HoldThatThought />
+
+<Example title="Counting brackets and agreeing verbs">
+
+Researchers have looked inside trained LSTMs and found individual memory cells with clear jobs: one that tracks whether the text is inside a quotation, one that counts how deep the brackets are nested in code, one that remembers whether the subject was singular or plural so the verb can agree many words later.
+
+</Example>
+
+### The GRU: a lighter cousin
+
+The **gated recurrent unit** (GRU, 2014) merges the memory lane and the output into one state and uses two gates:
+
+- an **update gate**: a single dial between “keep the old state” and “replace with the new candidate” (so forgetting and writing are tied together);
+- a **reset gate**: how much of the old state to use when computing the new candidate.
+
+Fewer gates means fewer weights and faster training. In practice LSTMs and GRUs perform similarly on most tasks; GRUs are often preferred when data or compute is tight.
+
+### Practical tips
+
+- **Start by remembering.** Initialising the forget-gate bias to about 1 (so gates start mostly open) helps LSTMs learn long dependencies; most libraries support or default to tricks like this.
+- **Clip gradients.** Gates fix vanishing gradients, but exploding ones can still happen.
+- **Stack and go both ways.** Two to four LSTM layers on top of each other, and *bidirectional* LSTMs that read the sequence forwards and backwards, were standard for tasks where the whole sequence is available up front (like tagging words in a sentence).
+
+### Why Transformers took over
+
+LSTMs still have to read one step at a time, so training can’t be parallelised across a sequence, and everything must squeeze through the cell’s memory. **Attention** lets every position look directly at every other position, and **Transformers** built entirely on attention train much faster on modern hardware. Since about 2018, Transformers have replaced LSTMs for most language tasks. LSTMs remain useful for streaming data, small on-device models and many time-series problems.
+
+### Where you’ll meet it in real life
+
+<Example title="Voice assistants and dictation (mid-2010s)">
+
+Speech recognition on smartphones improved dramatically when LSTM-based acoustic models replaced older methods around 2015. Large tech companies reported big error reductions in voice search and dictation.
+
+</Example>
+
+<Example title="Machine translation (2016)">
+
+Google’s neural machine translation system, launched for several language pairs in 2016, used deep stacks of LSTMs (8 layers in the encoder and 8 in the decoder) with attention between them. It cut translation errors substantially compared with the previous phrase-based system.
+
+</Example>
+
+<Example title="Handwriting and time series">
+
+LSTMs have been used for handwriting recognition (reading pen strokes as a sequence), predicting equipment failures from sensor histories, and forecasting demand, wherever data arrives as a stream and the model must remember context.
+
+</Example>
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Cell state">The LSTM’s protected long-term memory, the conveyor belt.</Term>
+<Term word="Hidden state">The cell’s output at each step; what the rest of the network sees.</Term>
+<Term word="Gate">A learned 0-to-1 dial (via a sigmoid) that scales a signal.</Term>
+<Term word="Forget gate">How much old memory to keep.</Term>
+<Term word="Input gate">How much new information to write.</Term>
+<Term word="Output gate">How much memory to reveal now.</Term>
+<Term word="GRU">A two-gate variant: update gate and reset gate.</Term>
+<Term word="Bidirectional">Reading the sequence both forwards and backwards.</Term>
+</Terms>
+
+### Recap
+
+1. Plain RNNs forget fast because they rewrite their state every step.
+2. LSTMs keep a separate memory changed only through gates: forget, input, output.
+3. Memory updates are additions, so information and gradients survive long sequences.
+4. GRUs do the same with two gates and fewer weights.
+5. Transformers have largely replaced them for language; they remain useful for streams and small models.
+
+The playground at the top stores a value in an LSTM, a GRU and a plain RNN, and shows each gate over time as you change the gate biases.

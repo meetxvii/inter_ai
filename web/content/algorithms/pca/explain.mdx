@@ -1,0 +1,105 @@
+<KeyIdea>
+
+Principal component analysis (PCA) finds the few directions along which your data varies the most, and describes every item by its position along those directions instead of along the original columns. Ten exam marks can often be summarised by two numbers (“all-round ability” and “sciences versus humanities”) with little lost. It is a way to compress, visualise and denoise data.
+
+</KeyIdea>
+
+### Too many columns, not that much information
+
+Measure people’s height and weight, and you’ll find the two move together: tall people tend to weigh more. So two columns carry a lot of the same information. A single made-up number, call it “body size”, would describe most of the differences between people. The rest (being heavier *for your height*) is a smaller, second number.
+
+PCA finds such made-up numbers automatically. Each one is a **principal component**: a blend of the original columns, chosen so that:
+
+1. The **first component** captures as much of the variation between items as any single blend can.
+2. The **second** captures as much of what’s left as possible, and is unrelated to the first (at right angles to it).
+3. And so on, until there are as many components as original columns.
+
+Then you keep only the first few.
+
+### Finding the direction of greatest spread
+
+Picture each person as a dot. Draw a line through the cloud and squash every dot onto it: each person is now just one number, their position along the line. Some lines keep people well spread out; others squash everyone together. PCA picks the line that keeps the most spread.
+
+<BestDirection />
+
+There is a second way to see the same line: it is the one where the squashing moves the dots the *least* (the shortest grey lines). Keeping the most spread and losing the least detail turn out to be the same goal. That is why PCA is also the best way to **compress** data into fewer numbers with the smallest reconstruction error.
+
+How does the computer find it? It measures how every pair of columns varies together (the **covariance matrix**) and computes that matrix’s **eigenvectors**, which are the component directions, and **eigenvalues**, which are how much spread each one captures. You don’t need the linear algebra to use PCA, but those two words appear in every library’s documentation.
+
+### How many components to keep?
+
+Each component comes with a share of the total variation it explains. Plot those shares in order (a **scree plot**, named after the pile of rubble at the bottom of a cliff) and look for where they drop off.
+
+<HowManyComponents />
+
+Common rules of thumb: keep enough components to explain 90% or 95% of the variation, or stop at the elbow of the scree plot, or keep 2 or 3 if the goal is a picture you can look at.
+
+<Example title="Opinion polls and personality">
+
+Survey researchers ask dozens of questions and often find that answers cluster into a few underlying dimensions. Psychology’s “Big Five” personality traits came out of exactly this kind of analysis of how people describe themselves (using factor analysis, a close cousin of PCA).
+
+</Example>
+
+### Rescale first, or units decide
+
+PCA looks for big spread, and spread depends on units. Measure height in metres and income in currency, and income’s numbers are thousands of times bigger, so PCA will say income is “the main direction” just because of the units.
+
+<ScaleFirst />
+
+Unless your columns are already in the same units (like pixel brightness, or test scores out of 100), **standardise** each column first: subtract its average and divide by its spread.
+
+### What PCA can’t do
+
+- **It only finds straight directions.** If the data lies on a curve (a spiral, a ring, faces seen from different angles), PCA flattens it badly. Methods like t-SNE, UMAP or autoencoders handle curved structure.
+- **Biggest spread is not the same as most useful.** PCA never looks at labels. The direction that separates healthy from sick patients might have small spread and get thrown away.
+- **Components are blends.** “0.4 × height + 0.3 × weight − 0.2 × age” is harder to explain than an original column.
+- **Outliers pull hard**, because spread is measured with squares.
+
+### Where you’ll meet it in real life
+
+<Example title="Seeing high-dimensional data">
+
+Biologists measure the activity of 20,000 genes in each sample. Plotting the first two principal components often shows the main structure at a glance: samples cluster by tissue type, or by the lab that processed them (a warning sign worth catching).
+
+</Example>
+
+<Example title="Eigenfaces">
+
+In a classic 1991 face-recognition method, each face photo (thousands of pixel values) was described by a few dozen principal components, nicknamed “eigenfaces”. Comparing faces by those few numbers was faster and less sensitive to noise than comparing raw pixels.
+
+</Example>
+
+<Example title="Compressing and cleaning signals">
+
+Keep the top components of a signal and drop the rest, and you remove much of the random noise, which tends to spread thinly across all directions. The same idea speeds up other models: feed them 20 components instead of 500 raw columns.
+
+</Example>
+
+<Example title="Finance">
+
+The daily movements of interest rates for different loan lengths are highly correlated. The first three principal components, often called level, slope and curvature, explain the vast majority of yield-curve moves, and risk teams use them to describe and hedge exposure.
+
+</Example>
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Principal component">A blend of the original columns along which the data varies a lot.</Term>
+<Term word="Variance explained">The share of all variation a component captures.</Term>
+<Term word="Loadings">How much each original column contributes to a component.</Term>
+<Term word="Scores">Each item’s position along the components: its new, shorter description.</Term>
+<Term word="Covariance matrix">How every pair of columns varies together.</Term>
+<Term word="Eigenvector / eigenvalue">A component’s direction / how much spread it captures.</Term>
+<Term word="Scree plot">Variance explained per component, in order. Look for the drop-off.</Term>
+<Term word="Dimensionality reduction">Describing data with fewer numbers while keeping what matters.</Term>
+</Terms>
+
+### Recap
+
+1. PCA replaces many correlated columns with a few new ones (components) ordered by how much variation they capture.
+2. The first component is the direction of greatest spread; it is also the best one-number compression.
+3. Keep enough components to explain most of the variation; a scree plot helps.
+4. Standardise columns first unless they share units.
+5. PCA is linear and ignores labels. Use it to compress, visualise and denoise, not as an automatic feature selector.
+
+The playground at the top lets you rotate a direction on 2-D data and watch the projected variance and reconstruction error, with and without standardising.

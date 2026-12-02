@@ -1,0 +1,98 @@
+<KeyIdea>
+
+A Transformer is a neural network built almost entirely from attention. It reads all the words of a text at once, lets every word look at every other word (self-attention), refines each word’s meaning through a stack of identical blocks, and at the end predicts what comes next. Introduced in 2017 in the paper “Attention Is All You Need”, it is the architecture behind ChatGPT, Claude, Gemini, BERT, modern translation and much more.
+
+</KeyIdea>
+
+### The architecture in one picture
+
+<ArchitectureMap />
+
+Three ideas from other pages come together here:
+
+- **Embeddings** turn tokens into vectors (see the Embeddings page).
+- **Self-attention** lets each token gather context from the others (see the Attention page).
+- **Residual connections and normalisation** keep a deep stack trainable (see ResNet and Batch Norm).
+
+Plus one new ingredient: position signals.
+
+### Telling word order apart
+
+Attention compares every word with every other word, but it has no built-in sense of *where* the words are. To it, a sentence is a bag of words. “Dog bites man” and “man bites dog” look identical.
+
+<WordOrder />
+
+The fix is to add a **positional encoding** to each token’s embedding: a vector that depends only on its position (1st, 2nd, 3rd…). The original Transformer used fixed wave patterns (sines and cosines of different frequencies); many modern models use *rotary* position embeddings (RoPE), which build relative position directly into the attention scores.
+
+### Why it replaced recurrent networks
+
+An RNN reads one word at a time: to process word 100 it must first process words 1 to 99. A Transformer processes all words **in parallel**: every word attends to every other in one go. Modern GPUs are built for exactly this kind of massively parallel arithmetic, so Transformers train far faster on far more data.
+
+And there is no bottleneck: word 100 can look directly at word 1, instead of hoping a running summary remembered it.
+
+The price: attention cost grows with the square of the text length, so every model has a maximum context window.
+
+### Generating text: predict, pick, repeat
+
+A language model like GPT is a Transformer trained on one task: given the text so far, predict the next token. To write, it repeats that prediction in a loop.
+
+<NextWordGame />
+
+1. Run the text through the Transformer to get a probability for every possible next token.
+2. Pick one (usually at random, weighted by those probabilities).
+3. Append it and repeat.
+
+**Temperature** controls the randomness: low temperature makes the model cautious and repetitive; high temperature makes it creative and, eventually, incoherent. Chat assistants are this loop, run on very large models that were then fine-tuned on conversations and human feedback.
+
+### Three flavours
+
+- **Encoder-only** (BERT, 2018): every token sees the whole text in both directions. Great for *understanding*: classifying, search, finding answers in a passage.
+- **Decoder-only** (GPT and most chatbots): a causal mask stops tokens seeing the future. Built for *generating*.
+- **Encoder–decoder** (the original 2017 model, T5): one stack reads the input, another writes the output while attending to it. Natural for translation and summarising.
+
+### Scaling up
+
+Transformers turned out to keep improving as they got bigger and were trained on more data, in a fairly predictable way (*scaling laws*). That predictability drove the jump from millions of weights (2018) to hundreds of billions. Along the way, abilities appeared that nobody programmed in: following instructions, writing code, translating between languages they saw little of.
+
+<Example title="One architecture, many senses">
+
+The same basic block now handles images (Vision Transformers cut a photo into patches and treat them like words), speech (Whisper), protein structures (AlphaFold 2 used Transformer-style attention), music and video. Many systems now process text and images together by putting both into the same token stream.
+
+</Example>
+
+### Where you’ll meet it in real life
+
+<Example title="Chat assistants and coding tools">
+
+Every mainstream chat assistant and AI coding tool is a decoder-only Transformer generating one token at a time, typically with tens to hundreds of billions of weights and context windows of hundreds of thousands of tokens.
+
+</Example>
+
+<Example title="Search and translation">
+
+Google began using BERT to understand search queries in 2019. Online translation services moved from LSTMs to Transformers around the same time, improving quality and speed.
+
+</Example>
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Token">A word or piece of a word; the unit the model reads and writes.</Term>
+<Term word="Positional encoding">A signal added to each token so the model knows its position.</Term>
+<Term word="Transformer block">Self-attention + feed-forward network, each wrapped in a shortcut and normalisation.</Term>
+<Term word="Feed-forward (MLP) layer">A small network applied to each token separately inside every block.</Term>
+<Term word="Encoder / decoder">Reads the whole input / generates output one token at a time.</Term>
+<Term word="Context window">The maximum number of tokens the model can consider at once.</Term>
+<Term word="Temperature">How random the choice of next token is.</Term>
+<Term word="Pre-training / fine-tuning">Learning from huge general text / adapting to a specific task or style.</Term>
+</Terms>
+
+### Recap
+
+1. A Transformer turns tokens into vectors, adds position, and refines them through a stack of attention + MLP blocks with shortcuts.
+2. Self-attention connects every token to every other directly, and runs in parallel.
+3. Position signals are essential: attention alone ignores word order.
+4. Language models generate by predicting the next token, picking one, and repeating.
+5. The same architecture now powers language, vision, speech and science models.
+
+The playground at the top runs a real Transformer block on a short sentence and shows each head’s attention pattern, with toggles for positional encoding and the causal mask.

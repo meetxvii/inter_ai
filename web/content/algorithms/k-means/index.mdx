@@ -1,0 +1,22 @@
+### Two moves, repeated
+
+k-means finds groups in data that has no labels. You choose how many groups, k, and it places k centres. Then it repeats two simple moves.
+
+First, every point joins its nearest centre. Second, every centre moves to the average position of the points that joined it. Repeat until no point changes its mind. In the playground each step is one of those two moves, so you can watch the centres drift and the colours settle.
+
+Each move can only make the clusters tighter, measured by the total squared distance from points to their centres (the inertia). So the process always stops, usually after a handful of rounds.
+
+### Where you start matters
+
+Stopping isn't the same as finding the best answer. Start two centres inside the same blob and they may stay there, splitting it in half while two other blobs share one centre. k-means++ avoids most of that by spreading the starting centres out: each new one is picked far from those already chosen. In practice you also run several starts and keep the best.
+
+### What it assumes
+
+The boundaries between clusters are always straight lines halfway between centres. So k-means expects round, similarly sized clusters. Long thin clusters get chopped across, and rings get sliced like a pie.
+
+Try these:
+
+- On **5 blobs** with random initialisation, try a few seeds until one gets stuck, then switch to k-means++.
+- On **Uneven sizes**, the big cluster steals points from the small ones.
+- On **Rings**, no k gives the two circles.
+- Read the elbow chart: where does adding a cluster stop paying off?

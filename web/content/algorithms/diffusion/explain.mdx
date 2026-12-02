@@ -1,0 +1,92 @@
+<KeyIdea>
+
+A diffusion model learns to generate images (or sounds, or molecules) by learning to **remove noise**. During training, real images are buried under random static in many small steps, and a network learns to undo one step at a time. To create something new, start from pure static and apply the learned clean-up step over and over: a picture gradually emerges. This is how Stable Diffusion, DALL·E 3, Imagen and many video generators work.
+
+</KeyIdea>
+
+### Destroying is easy
+
+Take a photo and sprinkle a little random noise on it. Then a little more. Repeat a hundred or a thousand times. The photo fades until only random static remains. This **forward process** needs no learning at all: it’s just adding noise according to a fixed schedule.
+
+<DissolveIntoNoise />
+
+An image is just a long list of numbers (pixel values). The points on the right are the same idea in miniature: each point is a “picture” made of only two numbers. Watching points is a handy way to see what happens to pictures.
+
+### Learning to undo one step
+
+Now the clever part. If we could reverse each tiny step, removing just a little noise at a time, we could walk all the way back from static to a clean image. Reversing one small step is a much easier task than “draw a cat from nothing”.
+
+So we train a neural network on exactly that: show it a noisy image (and how noisy it is), and ask it to predict the noise that was added, or equivalently, what the clean image probably looked like. Training examples are free: take any real image, add a random amount of noise, and you know the right answer.
+
+The best guess depends a lot on how noisy the input is:
+
+<OneDenoisingGuess />
+
+At high noise, the network can only guess the broad layout: the average of everything plausible. At low noise, it fills in fine detail. Generation therefore works **coarse to fine**: composition first, then shapes, then texture.
+
+### Generating: from static to picture
+
+1. Start with pure random noise.
+2. Ask the network what the clean image might be, and take a small step toward it.
+3. Repeat, with less noise each time, for dozens to hundreds of steps.
+
+<FromNoiseToData />
+
+Because every run starts from different random noise, every result is different, yet each one looks like it came from the training data.
+
+<Example title="Turning words into pictures">
+
+To generate from a text prompt, the denoising network also receives the prompt (encoded by a language model), and at every step it removes noise *in the direction of* the description. A trick called **classifier-free guidance** exaggerates the difference between “with the prompt” and “without it”, making images follow the prompt more closely. A higher guidance setting means more faithful but less varied images.
+
+</Example>
+
+### Why diffusion overtook GANs
+
+- **Stable training**: the network just learns to predict noise, a plain error to minimise. No two-player contest like a GAN.
+- **Variety**: it learns to cover the whole range of the data, rather than collapsing onto a few safe outputs.
+- **Control**: it is natural to condition on text, sketches, poses or another image, and to edit part of an image (inpainting).
+
+The cost: generation takes many steps instead of one. Much research goes into needing fewer steps: better samplers (DDIM), and **latent diffusion**, which runs the whole process in a small compressed space made by an autoencoder and only decodes to full-size pixels at the end. That is what made Stable Diffusion fast enough to run on consumer graphics cards.
+
+### Where you’ll meet it in real life
+
+<Example title="Image and video generators">
+
+Stable Diffusion (2022), DALL·E 2 and 3 and Imagen generate images by denoising. Video models such as OpenAI’s Sora denoise whole clips, typically with a Transformer as the denoising network.
+
+</Example>
+
+<Example title="Photo editing">
+
+“Generative fill” in photo editors removes objects or extends a picture beyond its edges by running diffusion only in the selected region, guided by the surrounding pixels and a text prompt.
+
+</Example>
+
+<Example title="Science">
+
+Diffusion models generate new protein structures that bind to chosen targets (for example RFdiffusion), propose candidate drug molecules and materials, and help with weather forecasting. Audio models use the same idea to generate speech and music.
+
+</Example>
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Forward process">Gradually adding noise to data until it becomes pure static.</Term>
+<Term word="Reverse process">Gradually removing noise, step by step, to generate data.</Term>
+<Term word="Noise schedule">How much noise is added at each step.</Term>
+<Term word="Denoiser">The network that predicts the noise (or the clean image) from a noisy input.</Term>
+<Term word="Sampler (DDPM, DDIM)">The rule for turning the denoiser’s predictions into steps; some need far fewer steps.</Term>
+<Term word="Latent diffusion">Running diffusion in a compressed space made by an autoencoder.</Term>
+<Term word="Classifier-free guidance">Pushing generation harder toward the prompt.</Term>
+<Term word="Conditioning">Giving the denoiser extra input such as text or a sketch.</Term>
+</Terms>
+
+### Recap
+
+1. The forward process buries data under noise in many small, fixed steps.
+2. A network learns to undo one step: predict the noise in a noisy input.
+3. Generating means starting from static and denoising step by step, coarse to fine.
+4. Conditioning on text (with guidance) steers what gets generated.
+5. Diffusion is stable to train and varied in output; its cost is many steps, reduced by better samplers and latent diffusion.
+
+The playground at the top runs diffusion on 2-D points with an exact denoiser, showing samples and trails, with DDPM and DDIM samplers.

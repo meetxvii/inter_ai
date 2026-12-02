@@ -1,0 +1,18 @@
+### Planning when you know the rules
+
+A Markov decision process describes a world in terms of states, actions, the chances of where each action leads, and rewards. Here: a grid, four moves that sometimes slip sideways, +1 at the goal, −1 in the pit, and a small cost for every step.
+
+If you know all of that, you can compute the best way to behave without ever trying it.
+
+### Value flows backwards
+
+The value of a square is how much reward you can expect from there if you act well. Next to the goal it's high. One square further, it's a little lower: one step's cost, and some chance of slipping. Value iteration computes this by repeatedly updating every square from its neighbours. In each sweep, a square looks at every move, works out the expected reward plus the discounted value of where it would land, and keeps the best.
+
+Step through it in the playground. After the first sweep only the squares next to the goal and pit know anything. Each sweep pushes the information one square further, until nothing changes. Then the best policy is just "move toward your best neighbour".
+
+The discount factor decides how much the future counts. With slipping turned on, the arrows start keeping their distance from the pit.
+
+Try these:
+
+- Set slip to 0.4 on the classic grid and watch the arrows near the pit change.
+- Make the living reward very negative: diving into the pit becomes attractive.

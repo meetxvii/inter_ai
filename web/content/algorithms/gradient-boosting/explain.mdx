@@ -1,0 +1,110 @@
+<KeyIdea>
+
+Gradient boosting builds a strong model from many weak ones, in sequence. Start with a rough guess. Look at what it still gets wrong. Train a small decision tree to predict exactly those leftover errors, and add a little of it to the model. Repeat a few hundred times. Each tree is tiny and dumb; the team is one of the most accurate tools there is for table data.
+
+</KeyIdea>
+
+### Learning from your mistakes, literally
+
+A golfer rarely sinks the ball in one shot. The first shot gets roughly toward the hole. The second shot doesn’t start over from the tee: it starts from wherever the first one landed, and only has to cover the distance that’s left. Each shot fixes what the previous ones left over.
+
+Gradient boosting works the same way:
+
+1. **First guess**: predict the average for everyone. For house prices: every house costs the average price.
+2. **Measure the leftovers**: for each house, how far off was that? (These leftovers are the **residuals**.)
+3. **Train a small tree on the leftovers**, not on the prices. Its job: “which houses did we underprice, and by how much?”
+4. **Add a fraction of that tree’s answer** to the model.
+5. Go back to step 2 with the new, slightly better model.
+
+<FixTheLeftovers />
+
+Compare this with a random forest. A forest grows many big trees **independently** and averages them: a crowd. Boosting grows many small trees **in sequence**, each one specialising in the previous team’s weak spots: a relay.
+
+### Why “gradient”?
+
+For predicting numbers with squared error, “fit the leftovers” is exactly the right move. But boosting works for any error measure: log loss for yes/no questions, ranking losses for search results, and so on. The general rule is: fit each new tree to the direction in which the error falls fastest, which is the **gradient** of the error. For squared error, that direction happens to be the leftovers themselves. So gradient boosting is **gradient descent**, but instead of nudging weights, each step adds a tree.
+
+### Small steps, many trees
+
+If each tree’s answer were added in full, the model would fix its errors very fast, including the random noise in the data that it should ignore. So each tree’s contribution is shrunk by a **learning rate** (also called *shrinkage*), often 0.05 or 0.1. Smaller steps need more trees, but no single tree can push the model too far toward one quirk. The result is far more forgiving about when you stop, and on real data it usually generalises a little better too.
+
+<StepSizeRace />
+
+The usual recipe: pick a small learning rate, then keep adding trees while a held-out validation set keeps improving, and stop when it doesn’t (**early stopping**). Other common settings:
+
+- **Tree depth**: usually small (3 to 8 levels). Depth 1 (a *stump*) can only capture one input at a time; deeper trees capture interactions between inputs.
+- **Subsampling**: each tree sees a random part of the rows (and sometimes of the columns), which adds a little forest-style randomness and helps against overfitting.
+- **Regularisation**: penalties on the size of leaf values (XGBoost’s addition), minimum examples per leaf, and so on.
+
+### The tools everyone uses
+
+Three libraries made gradient boosting the default winner on table data:
+
+- **XGBoost** (2014): fast, regularised, handles missing values. Dominated competitions for years.
+- **LightGBM** (Microsoft, 2016): grows trees leaf by leaf and bins values into histograms; very fast on large data.
+- **CatBoost** (Yandex, 2017): handles categories (city, product type) cleverly and is robust with default settings.
+
+All three are refinements of the same loop you just stepped through.
+
+<Example title="Kaggle and table data">
+
+On Kaggle, the data-science competition site, winning solutions for spreadsheet-style problems (sales forecasts, insurance claims, credit default) have very often been gradient-boosted trees, sometimes blended with a neural network. Studies comparing deep learning and boosted trees on tabular benchmarks still regularly find the trees ahead.
+
+</Example>
+
+### Strengths and weaknesses
+
+Strengths:
+
+- **Top accuracy on table data**, with mixed numeric and category inputs, without scaling.
+- **Flexible**: plug in almost any loss function.
+- **Handles missing values** (modern libraries learn which way to send them at each split).
+
+Weaknesses:
+
+- **More knobs** than a random forest, and the knobs interact (learning rate and number of trees especially).
+- **Sequential training**: tree 50 needs tree 49, so it can’t be parallelised across trees as easily as a forest (libraries parallelise inside each tree instead).
+- **Can overfit** if you keep adding trees with a large learning rate. Always watch a validation set.
+- **Like all trees, it can’t extrapolate** beyond the range of values it trained on.
+
+### Where you’ll meet it in real life
+
+<Example title="Search ranking">
+
+Web search and online shops have used boosted trees (for example LambdaMART, a boosting method for ranking) to decide the order of results, combining hundreds of signals like text match, popularity and freshness.
+
+</Example>
+
+<Example title="Pricing, demand and risk">
+
+Insurers estimate claim risk, airlines and hotels forecast demand, delivery apps estimate arrival times, and banks score credit with boosted trees. The inputs are mostly columns in a database, which is exactly where boosting shines.
+
+</Example>
+
+<Example title="Particle physics">
+
+XGBoost first became widely known during the Higgs boson machine-learning challenge (2014), on separating signal from background in collider data. Boosted decision trees had been a standard tool in particle physics for years before.
+
+</Example>
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Boosting">Building a model as a sequence where each part corrects the previous ones.</Term>
+<Term word="Weak learner">A model only a little better than guessing; here, a small tree.</Term>
+<Term word="Residual">What the model still gets wrong on an example.</Term>
+<Term word="Learning rate (shrinkage)">The fraction of each new tree’s answer that is added.</Term>
+<Term word="Stump">A tree with a single question.</Term>
+<Term word="Early stopping">Stopping when a validation set stops improving.</Term>
+<Term word="XGBoost / LightGBM / CatBoost">The popular, highly optimised boosting libraries.</Term>
+</Terms>
+
+### Recap
+
+1. Start with a simple guess, then repeatedly train a small tree on what the model still gets wrong, and add a bit of it.
+2. It is gradient descent where each step adds a tree; for squared error the gradient is just the leftovers.
+3. A small learning rate with many trees generalises best; use early stopping to choose the count.
+4. Forests average independent big trees; boosting chains dependent small ones.
+5. It is the go-to method for accuracy on table data.
+
+The playground at the top fits stumps or deeper trees to the 1-D datasets, with learning-rate and subsample controls, and tracks training versus test error as trees are added.

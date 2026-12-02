@@ -1,0 +1,102 @@
+<KeyIdea>
+
+An embedding turns a thing (a word, a product, a song, a user) into a short list of numbers, a point in space, placed so that similar things end up close together. Nobody hand-writes the numbers: they are learned from how things are used, for example which words appear in similar sentences. Embeddings are how neural networks understand words, and how search, recommendations and chatbots find related things.
+
+</KeyIdea>
+
+### Computers need numbers, but which numbers?
+
+A neural network can only do arithmetic. To feed it words, we have to turn words into numbers. The naive way is to give each word an ID, or a long list with a single 1 in that word’s slot (**one-hot encoding**).
+
+<OneHotVsDense />
+
+Those IDs carry no meaning. Word 8,412 (“cat”) is no closer to “kitten” than to “carburettor”. Whatever the network learns about cats teaches it nothing about kittens.
+
+An **embedding** instead gives each word a short list of, say, 300 numbers, and arranges things so that related words get similar lists. Then everything the network learns about “cat” partly carries over to “kitten”, because their numbers are nearby.
+
+### You shall know a word by the company it keeps
+
+How do we find good numbers? The linguist J. R. Firth put it in 1957: “You shall know a word by the company it keeps.” Words that appear in similar contexts tend to mean similar things. “I fed the ___” is followed by *cat*, *dog* or *horse*, rarely by *seven*.
+
+**Word2vec** (2013) turned that into a training recipe:
+
+1. Read a large amount of text.
+2. For each word, look at its neighbours within a small window.
+3. Nudge the word’s numbers toward the numbers of the words it actually appears with, and away from random other words (**negative sampling**).
+
+Repeat over millions of sentences. Words used in similar ways get pulled to similar places.
+
+<WordsFindTheirPlace />
+
+Similarity is usually measured with **cosine similarity**: whether two vectors point in the same direction (1), are unrelated (0), or point opposite ways (−1), regardless of their length.
+
+### Directions mean something
+
+The surprise of word2vec was that not only positions but *directions* carried meaning. The step from “man” to “king” turned out to be similar to the step from “woman” to “queen”, so the arithmetic *king − man + woman* lands near *queen*.
+
+<DirectionsHaveMeaning />
+
+This works approximately and not for every pair, and the 2-D picture above is hand-drawn for clarity. But it showed that learned embeddings capture relationships (gender, tense, capital-of) as consistent directions, without anyone programming them in.
+
+<Example title="Embeddings can learn our biases">
+
+Because embeddings learn from human-written text, they also absorb its stereotypes. Researchers found analogies like “man is to computer programmer as woman is to homemaker” in popular word embeddings. Anyone using embeddings for decisions about people (hiring, lending) needs to test for and reduce such biases.
+
+</Example>
+
+### Not just words
+
+Anything that comes with context can be embedded:
+
+- **Products**: items bought in the same baskets get nearby vectors, which powers “customers also bought”.
+- **Songs and videos**: tracks played in the same sessions end up close together.
+- **Users**: embed each user from what they click, and recommend items near them.
+- **Sentences and documents**: modern models embed a whole passage into one vector, so you can search by meaning rather than by exact words.
+- **Images**: an image network’s last layer is an embedding; models like CLIP put images and captions in the *same* space, so the text “a dog on a beach” lands near photos of dogs on beaches.
+
+### Inside language models
+
+Every large language model starts with an embedding layer: a big table with one learned vector per token (word piece). Unlike word2vec, these vectors are just the starting point. The Transformer layers then adjust each word’s vector according to its context, so “bank” ends up in different places in “river bank” and “bank account”. Those *contextual embeddings* are what made modern language models so much better than word2vec.
+
+### Where you’ll meet it in real life
+
+<Example title="Search by meaning and chatbots over your documents">
+
+When you ask a company chatbot about its policies, the system embeds your question, finds the document passages with the nearest embeddings, and gives those to the language model to answer from. This is called retrieval-augmented generation (RAG), and vector databases exist to make that nearest-neighbour search fast over millions of passages.
+
+</Example>
+
+<Example title="Recommendations">
+
+Streaming and shopping services embed users and items in the same space; recommending becomes “find items near this user”. Spotify, YouTube and many shops have described systems built this way.
+
+</Example>
+
+<Example title="Spotting duplicates and fraud">
+
+Two support tickets with different wording but nearby embeddings are probably the same issue. Two accounts with very similar behaviour embeddings may belong to the same fraudster.
+
+</Example>
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Embedding">A learned list of numbers (a vector) representing something, placed so similar things are close.</Term>
+<Term word="Vector / dimension">The list of numbers / how many numbers it has.</Term>
+<Term word="One-hot encoding">A huge list with a single 1: an ID with no meaning.</Term>
+<Term word="Word2vec">A 2013 method that learns word embeddings from neighbouring words.</Term>
+<Term word="Negative sampling">Pushing a word away from random words it didn’t appear with.</Term>
+<Term word="Cosine similarity">How closely two vectors point in the same direction.</Term>
+<Term word="Contextual embedding">A vector that depends on the surrounding words, as in Transformers.</Term>
+<Term word="Vector database">A system for fast nearest-neighbour search over embeddings.</Term>
+</Terms>
+
+### Recap
+
+1. Embeddings turn things into short lists of numbers where closeness means similarity.
+2. They are learned from context: things used in similar ways end up close.
+3. Directions in the space can encode relationships, like gender or tense.
+4. Products, users, songs, images and documents can all be embedded.
+5. Embeddings power language models, semantic search, RAG and recommendations, and they inherit biases from their data.
+
+The playground at the top trains word2vec live on a small corpus and shows the words moving in 2-D, with a loss curve and topic similarity scores.

@@ -1,0 +1,84 @@
+/* "Loss functions & metrics" section and loss labs. Uses the palette variables from globals.css. */
+/* ---------- loss functions & metrics ---------- */
+
+.loss-card {
+  padding: 1rem 1.1rem 1.05rem;
+}
+.loss-tag {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 0.05rem 0.55rem;
+}
+.loss-formula {
+  margin: 0.55rem 0 0.6rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.2rem;
+  font-size: 1rem;
+}
+.loss-subhead {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+.loss-list {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.loss-list li {
+  padding-left: 1em;
+  text-indent: -1em;
+}
+.loss-list li + li {
+  margin-top: 0.25rem;
+}
+.loss-list li::before {
+  display: inline-block;
+  width: 1em;
+  text-indent: 0;
+  font-weight: 700;
+  color: var(--ink-faint);
+}
+.loss-pros li::before {
+  content: "+";
+}
+.loss-cons li::before {
+  content: "−";
+}
+
+/* loss × metric matrix in the labs */
+.loss-matrix {
+  width: 100%;
+  font-size: 0.8125rem;
+  border-collapse: collapse;
+}
+.loss-matrix th,
+.loss-matrix td {
+  padding: 0.3rem 0.45rem;
+  text-align: right;
+  white-space: nowrap;
+}
+.loss-matrix th:first-child,
+.loss-matrix td:first-child {
+  text-align: left;
+}
+.loss-matrix thead th {
+  font-weight: 600;
+  color: var(--ink-faint);
+  border-bottom: 1px solid var(--rule);
+}
+.loss-matrix tbody tr + tr td {
+  border-top: 1px solid var(--rule);
+}
+.loss-matrix td.best {
+  font-weight: 700;
+  color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--ink);
+}
+.loss-matrix tr[aria-selected="true"] td {
+  background: var(--paper);
+}

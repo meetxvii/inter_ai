@@ -1,0 +1,17 @@
+### Same gradient, different steps
+
+Every optimizer starts from the same information: the gradient, which says which way is downhill right here. They differ in what they do with it.
+
+Plain gradient descent steps straight downhill. That's fine in a round bowl, but real loss surfaces have long narrow valleys. There, "downhill" points mostly across the valley, so plain descent bounces from wall to wall and creeps along the floor.
+
+Momentum remembers the previous direction and keeps some of it, like a ball rolling. The bouncing across the valley cancels out and the speed along it builds up. Nesterov momentum looks one step ahead before correcting, which makes it overshoot less.
+
+### Per-parameter step sizes
+
+RMSProp and Adam keep a running estimate of how large each parameter's gradient usually is, and divide by it. Parameters with steep, noisy gradients take small steps; parameters with gentle gradients take bigger ones. Adam adds momentum on top. That robustness is why it's the default for most new models, Transformers especially.
+
+Try these:
+
+- On the **Ravine**, compare SGD's zig-zag with Momentum.
+- On the **Saddle**, start almost on the ridge and see who escapes first.
+- Turn the noise up: the paths get ragged, the way mini-batch training really looks.

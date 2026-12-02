@@ -1,0 +1,16 @@
+### A loop with memory
+
+A recurrent network reads a sequence one element at a time. At each step it combines the new input with a hidden state, a summary of everything it has seen so far, and produces a new hidden state. Crucially, it uses the same weights at every step, so one small network handles sequences of any length.
+
+Unroll the loop and it looks like a very deep network: one layer per time step, all sharing weights. Training sends gradients back through every one of those layers.
+
+### Fading memories
+
+That depth is the problem. Information from early in the sequence has to survive being multiplied by the same weights over and over. If those multiplications shrink things, an early input fades from the hidden state, and the gradient that would teach the network to use it fades too. If they grow things, the gradient explodes.
+
+In the playground a single pulse enters at step 3. One number, ρ, controls how strongly the state is carried forward. Below 1 the pulse's trace dies away exponentially; push ρ above 1 and, without the tanh to squash it, the gradient blows up. In practice that limits plain RNNs to dependencies a few dozen steps long, which is why LSTMs, GRUs and, later, attention took over.
+
+Try these:
+
+- Compare ρ = 0.5 and ρ = 0.95: how many steps until the pulse is gone?
+- Switch to linear and push ρ to 1.3.

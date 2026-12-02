@@ -3,6 +3,7 @@ import Link from "next/link";
 import { JetBrains_Mono, Schibsted_Grotesk, Source_Serif_4 } from "next/font/google";
 import "katex/dist/katex.min.css";
 import "./globals.css";
+import "./losses.css";
 
 /** All content is static: fail dev/build if any page needs request-time rendering. */
 export const ensureStatic = "navigation";
@@ -27,9 +28,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/" className="wordmark">
               inter_ai
             </Link>
-            <nav aria-label="Main">
+            <nav aria-label="Main" className="flex gap-6">
               <Link href="/" className="text-sm font-semibold text-ink-soft hover:text-ink">
                 All algorithms
+              </Link>
+              <Link href="/exam" className="text-sm font-semibold text-ink-soft hover:text-ink">
+                Exam
               </Link>
             </nav>
           </div>

@@ -1,0 +1,76 @@
+<KeyIdea>
+
+A generative adversarial network (GAN) is two neural networks locked in a contest. The **generator** turns random noise into fake examples (say, faces). The **discriminator** sees real and fake examples and tries to tell them apart. Each one trains against the other: the forger keeps improving its fakes, the detective keeps sharpening its eye, until the fakes are good enough that the detective can only guess.
+
+</KeyIdea>
+
+### The forger and the detective
+
+A forger wants to produce banknotes that pass as real. A detective at the bank examines notes and says “real” or “fake”. Every time the detective catches a forgery, the forger learns what gave it away and improves. Every time a forgery slips through, the detective learns to look closer. If both keep improving, the forgeries eventually become indistinguishable from real notes.
+
+In a GAN both roles are neural networks:
+
+- The **generator** takes a handful of random numbers and outputs an example, say an image.
+- The **discriminator** takes an example and outputs the probability that it is real.
+
+<BeTheForger />
+
+The end point of the game is when the fakes are spread exactly like the real data. Then even a perfect detective can do no better than 50%: a coin flip.
+
+### How they train each other
+
+Training alternates two steps, over and over:
+
+1. **Train the detective.** Show it a batch of real examples (labelled “real”) and a batch of the generator’s fakes (labelled “fake”). Update it to tell them apart better.
+2. **Train the forger.** Generate a batch of fakes and pass them through the detective. Update the *generator* so the detective is more likely to call them real. The trick: backpropagation flows through the detective into the generator, so the detective’s judgement tells the generator *which way* to change its output.
+
+The generator never sees a real example directly. Everything it learns about the real data comes through the discriminator’s feedback.
+
+<WatchThemTrain />
+
+### Why GANs are hard to train
+
+A GAN isn’t minimising one error; it’s two players in a contest, and contests can go wrong:
+
+- **Mode collapse**: the generator finds a few outputs that fool the detective and produces only those. Asked to draw animals, it draws only very convincing cats.
+- **Oscillation**: the two networks chase each other in circles without settling down.
+- **A detective that’s too good**: if the discriminator wins too easily, its feedback becomes flat (“it’s all obviously fake”) and gives the generator no useful direction.
+
+Years of research went into fixes: better losses (Wasserstein GAN), careful normalisation, training tricks, and architectures like StyleGAN. They work, but GANs kept a reputation for being finicky.
+
+<Example title="This person does not exist">
+
+In 2019, NVIDIA’s StyleGAN produced photorealistic faces of people who don’t exist, at high resolution; a website showing a new one on every page refresh went viral. The same technology raised concerns about fake profile photos and “deepfakes”, which have since become a real problem for misinformation and fraud.
+
+</Example>
+
+### GANs today
+
+For generating images from text prompts, **diffusion models** have largely replaced GANs since about 2021–2022. They are more stable to train and cover the variety of the data better. But GANs are still used where speed matters, because a GAN produces an image in a single pass:
+
+- **Super-resolution** and image enhancement (sharpening and upscaling photos and video).
+- **Real-time** style transfer and face filters.
+- As a training trick inside other systems: an adversarial loss makes the images from an autoencoder or a diffusion decoder sharper.
+- Producing synthetic training data, for example rare medical images, to augment small datasets.
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Generator">The network that turns random noise into fake examples.</Term>
+<Term word="Discriminator">The network that scores examples as real or fake.</Term>
+<Term word="Adversarial training">Training two networks against each other.</Term>
+<Term word="Latent noise (z)">The random input numbers the generator starts from.</Term>
+<Term word="Mode collapse">The generator producing only a narrow variety of outputs.</Term>
+<Term word="Equilibrium">The point where fakes match real data and the discriminator can only guess.</Term>
+<Term word="Deepfake">A realistic fake image, video or voice made with generative models.</Term>
+</Terms>
+
+### Recap
+
+1. A GAN pits a generator (forger) against a discriminator (detective).
+2. The detective learns to spot fakes; the forger learns, through the detective’s feedback, to fool it.
+3. At the ideal end point, fakes match the real data and the detective is reduced to guessing.
+4. Training is unstable: mode collapse and oscillation are common.
+5. Diffusion models now lead image generation; GANs remain useful where single-pass speed matters.
+
+The playground at the top trains a small 1-D GAN step by step on one, two or three bumps, showing the generated histogram and the discriminator’s curve.

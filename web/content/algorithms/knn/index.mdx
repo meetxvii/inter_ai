@@ -1,0 +1,21 @@
+### Ask the neighbours
+
+k-nearest neighbours doesn't learn a formula. It keeps every training example, and when a new point arrives it finds the k closest ones and lets them vote. With weighting on, closer neighbours get louder votes.
+
+That makes it about as simple as machine learning gets, and surprisingly strong when similar inputs really do have similar labels. Click anywhere on the playground's plot to drop a query point and see who gets a vote.
+
+### k is the whole story
+
+With k = 1 each point simply copies its single nearest neighbour. The training set is classified perfectly, but the boundary wiggles around every noisy point. That's overfitting, and you can see the gap between train and test accuracy on the right.
+
+Raise k and the vote averages over a wider neighbourhood. The boundary smooths out and test accuracy usually improves, up to a point. Push k too far and small clusters get outvoted by the surrounding majority.
+
+### What "close" means matters
+
+Everything hinges on the distance. If one feature is measured in metres and another in kilometres, the first one decides who's close. Always scale features first. In many dimensions there's a deeper problem: every point ends up roughly equally far from every other, and "nearest" stops meaning much.
+
+Try these:
+
+- Set k = 1 on **Spiral** with noise, then slide k up and watch train accuracy drop while test accuracy rises.
+- Compare **Euclidean** and **Manhattan** at k = 1: Manhattan boundaries prefer horizontal and vertical edges.
+- Click near the boundary and change k to watch the vote flip.

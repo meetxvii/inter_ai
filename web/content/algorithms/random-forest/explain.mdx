@@ -1,0 +1,105 @@
+<KeyIdea>
+
+A random forest asks hundreds of decision trees and takes a vote. Each tree is deliberately made a little different: it learns from a random resample of the data and considers only random inputs at each question. Individually the trees are sloppy; together their mistakes cancel out. It is one of the most reliable “just works” methods for table-shaped data.
+
+</KeyIdea>
+
+### The wisdom of crowds
+
+In 1906 the scientist Francis Galton visited a country fair where about 800 people paid to guess the weight of an ox. Individually, the guesses were all over the place. But the middle guess of the crowd was within 1% of the true weight, better than the cattle experts.
+
+Why does that work? Each person’s guess is the truth plus their own error. Some err high, some low. When you average many guesses, the errors cancel and the truth remains. But only if the errors are **independent**. If everyone copies the same loud expert, they all err the same way and averaging can’t help.
+
+<CrowdGuess />
+
+A random forest applies this to decision trees. One deep tree is like one person’s guess: it captures the pattern but also plenty of personal quirks (it overfits). A crowd of trees, *if their quirks are different*, averages the quirks away.
+
+### Making the trees different
+
+Train 100 trees on the same data with the same method and you get 100 identical trees: a crowd of clones. So the forest injects randomness in two places.
+
+**1. Each tree sees a different bag of examples.** Before growing a tree, draw examples from the training set at random, *with replacement*, until you have as many as the original. Some examples get picked twice or three times; about a third never get picked. This is called **bootstrapping**, and combining models trained this way is **bagging** (bootstrap aggregating).
+
+<BootstrapBag />
+
+**2. Each question considers only some inputs.** At every split, the tree may only choose among a random handful of the inputs (a common default is the square root of the number of inputs). This stops every tree from asking the same dominant question first, and forces them to find different, useful patterns.
+
+Then grow each tree deep, with no pruning, and let them vote. For a category, the most common answer wins (and the share of votes is a probability). For a number, average the trees’ predictions.
+
+<ForestVote />
+
+Notice two things. After a few dozen trees the score stops improving and just wobbles around a plateau (the wobble is the luck of which new points we test on). More trees don’t make the forest overfit, so the only cost of adding them is computing time. And the forest’s boundary is smoother than any single tree’s, even though it is built entirely from boxy trees.
+
+### A free test set: out-of-bag
+
+Each tree never saw about a third of the examples (its “out-of-bag” examples). So for every example, there is a group of trees that didn’t train on it. Let only those trees vote on it, and you get an honest estimate of how the forest does on new data, without setting any data aside. This **out-of-bag score** is one of the forest’s quiet conveniences.
+
+### Which inputs matter?
+
+Forests can tell you which inputs they relied on most. Two common ways:
+
+- **Impurity importance**: add up how much each input reduced messiness across all the splits that used it. Fast, but it favours inputs with many distinct values.
+- **Permutation importance**: shuffle one input’s column so it carries no information, and measure how much accuracy drops. Slower, more trustworthy.
+
+<Example title="Which factors predict hospital readmission?">
+
+A hospital fits a forest on patient records to predict readmission within 30 days. The importance ranking (number of past admissions, certain medications, age, discharge day) gives clinicians a place to start, even though the forest itself is too big to read like a single tree.
+
+</Example>
+
+### Strengths and weaknesses
+
+Strengths:
+
+- **Hard to get badly wrong.** Default settings work well on most table data. It needs no scaling and copes with mixed inputs and some missing values.
+- **Resists overfitting** much better than one tree.
+- **Trains in parallel**: every tree is independent, so 100 trees on 100 processor cores take the time of one.
+
+Weaknesses:
+
+- **Not readable.** 500 trees can’t be followed by hand; you lose the flowchart.
+- **Large and slower to predict** than one tree, which matters on phones or in very high-volume systems.
+- **Can’t extrapolate.** Like every tree method, it can only predict values within the range it has seen. Asked about a house twice as big as any in the data, it answers with the biggest it knows.
+- **Usually beaten by gradient boosting** in accuracy when someone takes the time to tune it. The forest wins on “good result with no fuss”.
+
+### Where you’ll meet it in real life
+
+<Example title="Fraud and credit risk">
+
+Banks and payment companies have long used forests to score transactions and applications. They handle hundreds of mixed inputs, are robust to odd values, and their probability outputs can be thresholded to match how many alerts the fraud team can handle.
+
+</Example>
+
+<Example title="Science with tabular data">
+
+Ecologists predicting where a species lives from climate and soil, geneticists ranking genes linked to a disease, remote-sensing teams labelling land cover from satellite bands: random forests are a default tool because they work well with little tuning and report which inputs mattered.
+
+</Example>
+
+<Example title="Body-part recognition in early Kinect">
+
+Microsoft’s Kinect motion sensor for Xbox (2010) used randomised decision forests to label every pixel of a depth image with a body part, fast enough to run in real time on a games console.
+
+</Example>
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Ensemble">A model made by combining many models.</Term>
+<Term word="Bootstrap sample">A random resample with replacement, the same size as the original data.</Term>
+<Term word="Bagging">Training each model on its own bootstrap sample and averaging them.</Term>
+<Term word="Feature subsampling">Letting each split choose only among a random subset of inputs.</Term>
+<Term word="Out-of-bag (OOB)">The examples a tree didn’t see; used for a free accuracy estimate.</Term>
+<Term word="Feature importance">How much the forest relied on each input.</Term>
+<Term word="Variance">How much a model changes with small changes in the data. Averaging reduces it.</Term>
+</Terms>
+
+### Recap
+
+1. A random forest is many decision trees voting.
+2. Averaging works when the trees’ errors are different, like a crowd of independent guessers.
+3. Diversity comes from bootstrap samples and random inputs at each split.
+4. More trees don’t cause overfitting; out-of-bag examples give a free test score.
+5. Reliable and low-fuss, but not readable, and it can’t extrapolate.
+
+The playground at the top adds trees one at a time and tracks test and out-of-bag accuracy. Switch bootstrapping and random features off to see how much each contributes.

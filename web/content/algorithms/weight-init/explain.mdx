@@ -1,0 +1,84 @@
+<KeyIdea>
+
+Before training, every weight in a network needs a starting value. Pick them too small and the signal fades to nothing as it passes through the layers; too large and it explodes; all the same and every neuron stays an identical clone. Good initialisation picks small random values with exactly the right spread for the layer’s size and activation, so signals arrive at the end at about the strength they started with.
+
+</KeyIdea>
+
+### A deep network is a chain of multiplications
+
+Each layer multiplies its input by a set of weights. A signal going through 50 layers is multiplied 50 times. That makes the result extremely sensitive to the size of those multipliers.
+
+<FiftyMultiplications />
+
+Multiply by 0.9 fifty times and only half a percent of the signal is left. Multiply by 1.1 fifty times and it grows over a hundredfold. Only multipliers very close to 1 keep the signal usable. The same thing happens to the learning signal flowing backwards during training: if the forward signal vanishes, so does the blame, and the early layers never learn.
+
+### Starting scale, layer by layer
+
+In a real layer, each neuron adds up many inputs times many weights. The more inputs, the bigger the sum tends to be, so the right weight size depends on **how many inputs** a neuron has (its *fan-in*). And it depends on the activation: ReLU throws away the negative half of every signal, so it needs slightly bigger weights to keep the strength up.
+
+<SignalThroughLayers />
+
+Two standard recipes came out of this reasoning:
+
+- **Xavier (or Glorot) initialisation** (2010): random weights with variance about 1 ÷ (number of inputs). Suited to tanh and sigmoid, which keep both halves of the signal.
+- **He (or Kaiming) initialisation** (2015): variance 2 ÷ (number of inputs). The extra factor of 2 makes up for ReLU zeroing half of the signal. Introduced while training very deep ReLU networks for image recognition.
+
+Every deep-learning library uses one of these by default (PyTorch’s defaults are close relatives), which is why you rarely have to think about it, until a custom layer or a very deep model misbehaves.
+
+<Example title="Why very deep networks used to fail">
+
+Before these recipes were widely understood, networks deeper than a handful of layers often simply failed to train, and people resorted to tricks like training one layer at a time. Careful initialisation, together with ReLU, was part of what made it practical to train deeper networks from scratch in the early 2010s.
+
+</Example>
+
+### Why not just start at zero?
+
+All-zero (or all-equal) weights are the one choice that is always wrong, for a different reason: symmetry.
+
+<IdenticalTwins />
+
+If every neuron in a layer starts identical, they all compute the same thing, receive the same blame, and receive the same update. They stay identical forever, so a layer of 1,000 neurons is no more useful than one. A little randomness at the start **breaks the symmetry**, letting each neuron drift toward its own speciality. (Biases, which don’t have this problem, are usually started at zero.)
+
+### Belts and braces
+
+Modern networks add extra protection so that initialisation matters less:
+
+- **Normalisation layers** (batch norm, layer norm) rescale signals at every layer during training.
+- **Residual connections** (as in ResNets and Transformers) give the signal a shortcut around each layer, so it can’t vanish completely.
+- Some very deep models scale down the initial weights of the last layer in each block, so each block starts as “almost do nothing”, and training gradually turns blocks on.
+
+### Where you’ll meet it in real life
+
+<Example title="Training from scratch vs fine-tuning">
+
+When you fine-tune a pretrained model, almost all weights start from what it already learned; only the new layers on top need a fresh initialisation. Training a large model from scratch, by contrast, depends on careful initialisation of billions of weights, and research labs tune it as carefully as the learning rate.
+
+</Example>
+
+<Example title="Debugging a network that won’t learn">
+
+If loss is stuck from the very first step, or becomes NaN (not a number) immediately, a classic first check is to print each layer’s output spread on one batch. Values that shrink toward zero or blow up layer after layer point straight at initialisation.
+
+</Example>
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Initialisation">The weights’ starting values, before any training.</Term>
+<Term word="Fan-in">The number of inputs a neuron adds up.</Term>
+<Term word="Variance">How spread out values are; initialisation recipes set it.</Term>
+<Term word="Xavier / Glorot">Variance ≈ 1 / fan-in; for tanh and sigmoid.</Term>
+<Term word="He / Kaiming">Variance ≈ 2 / fan-in; for ReLU.</Term>
+<Term word="Symmetry breaking">Random starts so neurons can learn different things.</Term>
+<Term word="Exploding / vanishing signals">Values that grow or shrink exponentially with depth.</Term>
+</Terms>
+
+### Recap
+
+1. A deep network multiplies its signal once per layer, so small scale errors compound fast.
+2. Good initialisation keeps each layer’s output spread about equal to its input spread.
+3. Xavier for tanh/sigmoid, He for ReLU: both scale with the number of inputs.
+4. Never start all weights equal: every neuron would stay a clone.
+5. Normalisation and residual connections make modern networks more forgiving.
+
+The playground at the top pushes a batch through a deep random network with every initialisation and shows each layer’s activation histogram and gradient size.

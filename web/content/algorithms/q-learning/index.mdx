@@ -1,0 +1,17 @@
+### Learning without the rulebook
+
+Value iteration needed the rules of the world: where each move might lead. Q-learning doesn't. The agent just acts, sees where it ends up and what reward it gets, and learns from that.
+
+It keeps a score for every combination of square and move, called Q, meaning "how good is this move from here". After each move it updates that score toward what it just saw: the reward it got, plus the best score available from where it landed. One step of experience at a time, good news trickles back from the goal along the paths that reached it.
+
+### Explore or exploit
+
+If the agent always picked its current best move, it would never discover better ones. So it usually takes the best move, but with probability ε it picks at random. Early on the arrows in the playground point all over the place; as episodes pile up, they line up toward the goal.
+
+Q-learning learns the best possible behaviour even while it explores, because its update always assumes the best move next time. On the cliff walk, that means it learns the shortest path right along the edge, and its exploring self still falls in sometimes.
+
+Try these:
+
+- Set ε to 0: it may lock onto the first route it finds.
+- On the **Cliff walk**, watch the learned path hug the edge.
+- Raise α and watch the returns get noisier.

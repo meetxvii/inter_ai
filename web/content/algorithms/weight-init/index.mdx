@@ -1,0 +1,17 @@
+### Starting in the right place
+
+Before training, every weight needs a starting value. It sounds like a detail, but in a deep network it decides whether training can start at all.
+
+Each layer multiplies its input by a matrix of random weights. If the weights are a little too big, the signal grows at every layer and explodes, or pins tanh units at ±1 where their slope is zero. If they're a little too small, it shrinks to nothing. Twelve layers turn "a little" into a factor of thousands. Gradients travel back through the same weights and suffer the same fate.
+
+### The right scale
+
+The fix is to pick the scale so each layer keeps the signal's size the same. A layer sums n inputs, so the weights' variance should be about 1/n: that's Xavier (Glorot) initialisation. ReLU throws away the negative half of its inputs, halving the signal, so He initialisation doubles it to 2/n.
+
+And never start with all weights equal. If every unit in a layer starts the same, they all receive the same gradient and stay identical forever.
+
+Try these:
+
+- Pick **Too small** and **Too large** with tanh, and watch the spread chart collapse or saturate.
+- Pair **ReLU** with **Xavier**, then with **He**.
+- Pick **All zeros** and read the symmetry count.

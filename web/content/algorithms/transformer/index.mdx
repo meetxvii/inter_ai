@@ -1,0 +1,17 @@
+### Two alternating jobs
+
+A Transformer is a stack of identical blocks, and each block does two jobs. First, **attention** lets every token gather information from the other tokens, so "it" can learn what it refers to. Second, a small **feed-forward network** transforms each token on its own, turning what it gathered into new features. Stack a few dozen blocks and the representations become rich enough to predict the next word, translate, or summarise.
+
+Two pieces of glue make deep stacks trainable. Each job's output is *added* to its input (a residual connection), so information and gradients have a direct path through the whole stack. And layer normalization keeps every token's numbers on a steady scale.
+
+### Order has to be added
+
+Attention compares tokens by content only. Shuffle the words and it computes exactly the same things, just shuffled. In the playground, switch off positional encoding and press shuffle: each head's attention map simply rearranges. So Transformers add a position signal to every token before the first block, traditionally a fixed pattern of sines and cosines at different frequencies, shown as the stripes in the heatmap.
+
+Each attention layer has several **heads** working in parallel, each free to track a different kind of relationship.
+
+Try these:
+
+- Turn positional encoding off and shuffle the sentence.
+- Switch between 1 and 4 heads and compare the patterns.
+- Turn on the causal mask, as GPT-style models use for generation.

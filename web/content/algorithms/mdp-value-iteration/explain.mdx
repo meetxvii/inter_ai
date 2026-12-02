@@ -1,0 +1,95 @@
+<KeyIdea>
+
+A Markov decision process (MDP) describes a decision problem as squares (states), moves (actions), rewards and chance. **Value iteration** solves it when you know all the rules: it repeatedly asks every state “what’s the best I can expect from here, if I take my best move and keep playing well?”, until the answers stop changing. The result is a **value** for every state and a **policy**: the best move everywhere.
+
+</KeyIdea>
+
+### Decisions that play out over time
+
+Some decisions only make sense in light of what comes next. A chess move, a route through a city, when to restock a warehouse, whether a robot should take the short path near a staircase or the long safe one. Each choice changes where you end up, which changes what you can do next.
+
+Reinforcement learning describes all of these the same way:
+
+- **States**: the situations you can be in (squares of a grid, board positions).
+- **Actions**: what you can do in each state (move up, down, left, right).
+- **Transitions**: where each action takes you, possibly with some chance involved (the floor is slippery: sometimes you slide sideways).
+- **Rewards**: what you get along the way (+1 at the goal, −1 in the pit, a small cost for every step).
+
+That bundle is a **Markov decision process**. “Markov” means the future only depends on where you are now, not on how you got here.
+
+### Values: how good is it to be here?
+
+The key idea is the **value** of a state: the total reward you can expect from here onward, if you act well. If you knew the value of every square, choosing would be easy: step toward the most valuable neighbour.
+
+Values satisfy a simple, self-referential rule, the **Bellman equation**:
+
+*value here = the best, over my moves, of (reward for the move + discounted value of where I land)*
+
+Value iteration simply applies that rule to every state, over and over:
+
+<ValuesSpreadOut />
+
+Each sweep, information travels one more step from the rewards. After enough sweeps the numbers stop changing, and they are guaranteed to be the true values. Reading off the best move in each square gives the **optimal policy**.
+
+### The discount: a reward later is worth less
+
+<LaterIsWorthLess />
+
+The **discount factor γ** (gamma, between 0 and 1) makes rewards fade with distance in time. It keeps total rewards finite even if the game never ends, it encodes impatience (finishing sooner is better), and it can reflect uncertainty: the further away a reward is, the less sure you are to get it.
+
+### The rules shape the plan
+
+The best plan depends on every part of the problem, sometimes in surprising ways:
+
+<WhatChangesThePlan />
+
+This is a good lesson for anyone designing rewards. The agent optimises *exactly* what you specify. Make every step costly enough and “jump in the pit to end it quickly” becomes the rational choice. Make wandering rewarding and it will never finish. Getting the rewards right is often the hardest part of applying reinforcement learning.
+
+<Example title="Reward design in the real world">
+
+A famous example from OpenAI: a boat-racing game agent that was rewarded for hitting targets learned to circle a small lagoon hitting the same respawning targets forever instead of finishing the race, scoring higher than human players. It did exactly what the reward said, not what the designers meant.
+
+</Example>
+
+### When the rules are known, and when they’re not
+
+Value iteration needs a complete **model** of the world: every transition probability and every reward. That’s true for board games, puzzles, and problems you can simulate exactly, like inventory planning with known demand statistics. It also needs to loop over every state, which is impossible when states are astronomically many.
+
+When the rules are unknown, or the state space is huge, the agent has to learn from experience instead: that is **Q-learning** and **policy gradient**, the next pages. They chase the same values and policies, by trial and error.
+
+### Where you’ll meet it in real life
+
+<Example title="Planning under uncertainty">
+
+Inventory and supply-chain planning, machine maintenance (“repair now, or risk a breakdown next month?”), and medical treatment planning (“which drug next, given how the patient responded?”) have all been modelled as MDPs and solved with value iteration or its relatives when the model is known.
+
+</Example>
+
+<Example title="Robot and drone navigation">
+
+A robot with a map of a building and known movement errors can compute values over a grid of positions and follow the gradient of values to its goal, steering clear of stairs and obstacles in proportion to how risky its movements are.
+
+</Example>
+
+### Words you’ll meet
+
+<Terms>
+<Term word="State">A situation the agent can be in.</Term>
+<Term word="Action">A choice available in a state.</Term>
+<Term word="Reward">The immediate payoff for a move.</Term>
+<Term word="Transition probabilities">Where each action leads, and how likely each outcome is.</Term>
+<Term word="Discount factor (γ)">How much less a reward counts for each step it is delayed.</Term>
+<Term word="Value">The expected total discounted reward from a state, acting well.</Term>
+<Term word="Policy">The rule for which action to take in each state.</Term>
+<Term word="Bellman equation">Value here = best move’s reward + discounted value of where it leads.</Term>
+</Terms>
+
+### Recap
+
+1. An MDP is states, actions, transitions, rewards and a discount.
+2. The value of a state is how much reward you can expect from there, acting well.
+3. Value iteration repeats the Bellman update for every state until values stop changing.
+4. The best action in each state, read from the values, is the optimal policy.
+5. It needs the full model; when you don’t have one, learn from experience (Q-learning).
+
+The playground at the top runs value iteration sweep by sweep on several gridworlds, with sliders for the discount, slipperiness and step cost.

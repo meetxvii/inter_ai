@@ -1,0 +1,14 @@
+### Compress, then rebuild
+
+An autoencoder is two networks back to back. The encoder squeezes each input into a short code; the decoder tries to rebuild the original from that code alone. Training minimises the rebuilding error. Because the code is too small to store everything, the network has to discover the structure of the data and keep only that.
+
+In the playground the data are 2-D points lying along a curve, and the code is a single number. To succeed, the network has to learn to describe each point by where it sits along the curve. The decoder's output for every possible code traces that curve: the shape it learned.
+
+### Making the code space usable: the VAE
+
+A plain autoencoder's codes can land anywhere, with gaps between them, so a random code may decode to nonsense. A variational autoencoder fixes that in two ways. Its encoder outputs a small cloud of possible codes instead of a single point, and an extra penalty (the KL term) keeps those clouds overlapping near a standard bell curve. Now any code drawn from the bell curve decodes to something sensible, so you can generate new data. The weight β trades sharper reconstructions against a smoother, more fillable code space.
+
+Try these:
+
+- Train the plain autoencoder on the **circle** and watch the decoder's curve wrap around it.
+- Switch to **VAE** and raise β: reconstructions get blurrier, generated samples cover the shape more evenly.

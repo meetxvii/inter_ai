@@ -1,0 +1,94 @@
+<KeyIdea>
+
+The perceptron is the simplest artificial neuron. It multiplies each input by a weight, adds them up, and says “yes” if the total passes a threshold. It learns by looking at examples one at a time and nudging its weights whenever it gets one wrong. It can only draw straight-line boundaries, a limit that shaped the whole history of AI.
+
+</KeyIdea>
+
+### A neuron is a weighted vote
+
+How do you decide whether to go to the beach? You weigh things up. Sunshine is a strong reason to go. A friend coming along is a reason too. Work early tomorrow is a reason against. If the reasons for outweigh the reasons against by enough, you go.
+
+That is a perceptron:
+
+1. Each input is a number (here yes = 1, no = 0).
+2. Each input has a **weight**: how much it counts, and in which direction. Negative weights are reasons against.
+3. Add up input × weight for all inputs.
+4. If the total reaches the **threshold**, output “yes”; otherwise “no”.
+
+<BeachNeuron />
+
+In practice the threshold is moved to the other side of the comparison and called the **bias**: “fire if total + bias ≥ 0”. Same thing, one less special case.
+
+The idea came from biology. Frank Rosenblatt built the perceptron in 1958, loosely inspired by brain cells, which collect signals through many connections of different strengths and fire once the combined signal is strong enough. He even built it as a machine, the Mark I Perceptron, wired to a camera to recognise simple shapes.
+
+### Learning from mistakes
+
+The exciting part was that the perceptron could **learn** its weights from examples instead of having them set by hand. The rule is almost embarrassingly simple:
+
+1. Take one example and make a prediction.
+2. If it’s right, do nothing.
+3. If it said “no” but the answer was “yes”, **add** the example’s inputs to the weights (times a small learning rate). If it said “yes” but should have said “no”, **subtract** them.
+4. Move on to the next example. Loop over the data until a whole pass has no mistakes.
+
+Adding the inputs makes the total bigger next time this example (or a similar one) comes along, so the neuron is more likely to say “yes”. That’s all learning is here: small corrections, only when wrong.
+
+<LearnFromMistakes />
+
+On a 2-D picture, the weights define a straight line: one side is “yes”, the other “no”. Each correction tilts or shifts the line toward the misclassified point. The **perceptron convergence theorem** guarantees that if *some* straight line can separate the two classes perfectly, this rule will find one in a finite number of corrections.
+
+### The wall: XOR
+
+What if no straight line can separate the classes? The classic example is **XOR** (exclusive or): output 1 if exactly one of two inputs is 1, but not both. “Coffee or tea, but not both.” Plot the four cases and the “yes” corners are diagonally opposite. Try it.
+
+<XorWall />
+
+In 1969, Marvin Minsky and Seymour Papert’s book *Perceptrons* worked through limits like this with mathematical rigour. A single perceptron can only represent problems where the classes are **linearly separable**. Combined with over-hyped early promises, the book contributed to a sharp drop in interest and funding for neural networks through the 1970s, part of what’s now called the first **AI winter**.
+
+### The way out: layers
+
+The fix was already known in principle: stack perceptrons in **layers**. One neuron can compute “input 1 OR input 2”, another “input 1 AND input 2”, and a third neuron on top can combine them into “OR but not AND”, which is XOR. Each extra layer can carve the space into more complicated regions.
+
+The problem was training: the simple “add the inputs if wrong” rule only works for one layer. How do you know how to blame a neuron in the middle of the network? The answer, **backpropagation**, became widely known in 1986 and turned stacks of perceptron-like units into the deep neural networks used today. (The modern versions also replace the hard yes/no step with smooth activation functions, so that small weight changes give small output changes.)
+
+### Where you’ll meet it in real life
+
+<Example title="Every neural network">
+
+Each unit in a modern network is a direct descendant of the perceptron: weighted sum, plus bias, through an activation function. A large language model is billions of these, arranged in layers and trained with backpropagation instead of the perceptron rule.
+
+</Example>
+
+<Example title="Fast linear classifiers">
+
+The perceptron rule, and refinements of it like the *averaged perceptron*, were long used in language processing for tasks such as tagging each word as noun or verb, because they train in a single fast pass over huge amounts of text and update online as new data arrives.
+
+</Example>
+
+<Example title="Online learning">
+
+Because it learns from one example at a time and needs no stored dataset, the perceptron is the classic example of **online learning**: a model that keeps updating as new data streams in, such as a spam filter learning from each email you mark.
+
+</Example>
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Neuron (unit)">Weighted sum of inputs, plus bias, through an activation.</Term>
+<Term word="Weight">How much an input counts, and in which direction.</Term>
+<Term word="Bias">A constant added to the sum; equivalent to moving the threshold.</Term>
+<Term word="Step activation">Output 1 if the sum is at least 0, otherwise 0. The perceptron’s all-or-nothing rule.</Term>
+<Term word="Perceptron learning rule">On a mistake, add (or subtract) the input to the weights.</Term>
+<Term word="Linearly separable">Two classes that some straight line (or flat plane) can split perfectly.</Term>
+<Term word="XOR">“One or the other but not both”: the classic non-separable problem.</Term>
+<Term word="Epoch">One full pass over the training data.</Term>
+</Terms>
+
+### Recap
+
+1. A perceptron adds up weighted inputs and fires if the total reaches a threshold.
+2. It learns by nudging its weights toward examples it got wrong, and only those.
+3. If a straight line can separate the classes, it is guaranteed to find one.
+4. It can’t solve XOR or anything else that needs a curved boundary.
+5. Stacking neurons into layers, trained with backpropagation, removes that limit: that’s the modern neural network.
+
+The playground at the top runs the perceptron rule point by point on the shared datasets. Try **XOR** and watch it never settle.

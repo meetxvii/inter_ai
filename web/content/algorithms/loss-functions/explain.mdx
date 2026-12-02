@@ -1,0 +1,87 @@
+<KeyIdea>
+
+A loss function is the scoring rule that training tries to minimise: one number that says how bad the model’s predictions are. It sounds like a technicality, but it quietly decides what the model will aim for. Score misses by their square and the model predicts averages; score them by their size and it predicts middle values; score confident mistakes harshly and it learns honest probabilities.
+
+</KeyIdea>
+
+### Training needs a single number
+
+A model makes thousands of predictions. Some are close, some are way off. To improve, training needs to boil all of that down to **one number** that goes down when the model gets better, and that it can follow downhill. That number is the **loss** (also called cost, or objective).
+
+There are many ways to score a miss, and they are not interchangeable. The choice says what kind of mistake you care about.
+
+### The scoring rule picks the answer
+
+Here is the simplest possible model: predict *one number* for everyone. Say, a single salary figure for all ten people in a small company. Which number is “best”? It depends entirely on the scoring rule.
+
+<OneNumberForEveryone />
+
+- If you score each miss by its **square** (mean squared error, MSE), the best single guess is the **average** (mean).
+- If you score each miss by its **size** (mean absolute error, MAE), the best single guess is the **middle value** (median).
+
+This isn’t a coincidence of this example; it’s always true. And the same thing happens inside every regression model: train with squared error and it predicts the *average* outcome for each kind of input; train with absolute error and it predicts the *typical* (median) outcome. Neither is wrong. They answer different questions. When a few extreme values exist (salaries, house prices, insurance claims), the two answers can be very different.
+
+### How hard to punish a big miss
+
+<HowHardToPunish />
+
+The **slope** of the loss (orange) is what training actually uses: it is the push that tells the model which way to move, and how hard. Squared error pushes in proportion to the miss, so a single huge miss can dominate everything. Absolute error pushes equally hard for every miss. **Huber** loss is the compromise: gentle and squared near the answer, straight and limited for big misses, so outliers can’t take over.
+
+<Example title="Delivery-time estimates">
+
+A food-delivery app predicts arrival times. A few orders take hours because of a breakdown. Train with squared error and those few disasters pull every estimate later, frustrating most customers. Huber or absolute loss keeps estimates honest for the typical order, while a separate system handles the rare disasters.
+
+</Example>
+
+### Losses for yes/no answers
+
+For classification, the natural score is “right or wrong” (the **0-1 loss**: count the mistakes). But it can’t be used for training: it is flat everywhere, so it gives no slope to follow. Nudging a weight slightly almost never changes whether an answer is right, so the loss doesn’t move, and the model has no idea which way to go.
+
+So we train on smooth stand-ins that look at the **margin**: how confidently right (positive) or wrong (negative) the model was.
+
+<ConfidentlyRight />
+
+- **Cross-entropy** (log loss, logistic loss) is the standard for neural networks and logistic regression. It never stops gently encouraging more confidence when right, and it punishes confident mistakes heavily. Its big advantage: a model trained with it produces **calibrated probabilities**. When it says 70%, it’s right about 70% of the time.
+- **Hinge loss** (SVMs) stops caring once an answer is right by a safe margin, so the decision depends only on the hard, borderline cases.
+- **Exponential loss** (AdaBoost) punishes confident mistakes enormously, which makes it fragile when some labels are simply wrong.
+
+### Losses for special situations
+
+- **Rare classes.** If only 1 transaction in 1,000 is fraud, the model can get a low average loss by ignoring fraud entirely. Fixes: give the rare class a bigger weight in the loss, or use **focal loss**, which turns down the volume on easy, already-correct examples so training focuses on the hard ones. Focal loss was introduced for object detection, where almost every candidate box is background.
+- **Ranking.** Search engines care about the order of results, not individual scores; ranking losses compare pairs or lists.
+- **Probabilities and generation.** Language models are trained with cross-entropy on the next word: the loss is the surprise at the word that actually came next.
+- **Business costs.** Sometimes you can write the loss in money: a missed fraud costs 500, a false alarm costs 5. Then the loss literally is the cost.
+
+<Example title="What the loss says about your goals">
+
+Predicting how much stock to order: running out costs a lost sale (say, 10 per unit), over-ordering costs storage (2 per unit). The best order isn’t the average or the median demand: it’s a higher percentile, because running out is five times worse. A **quantile loss** (pinball loss) that charges the two kinds of miss differently gets exactly that.
+
+</Example>
+
+### Loss is not the same as the metric
+
+What you report (accuracy, revenue, error in minutes) is the **metric**. What you train on must be smooth enough to follow downhill: that’s the **loss**. Often they differ, as with 0-1 accuracy versus cross-entropy. Pick a loss whose minimum is close to what your metric rewards, then judge the model by the metric.
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Loss (cost, objective)">The number training minimises.</Term>
+<Term word="MSE">Mean squared error. Best constant guess: the mean. Sensitive to outliers.</Term>
+<Term word="MAE">Mean absolute error. Best constant guess: the median. Robust to outliers.</Term>
+<Term word="Huber loss">Squared for small misses, absolute for large ones.</Term>
+<Term word="Cross-entropy (log loss)">The standard classification loss; produces calibrated probabilities.</Term>
+<Term word="Margin">How confidently right (positive) or wrong (negative) a prediction is.</Term>
+<Term word="Hinge loss">Zero once right by a safe margin; used by SVMs.</Term>
+<Term word="Focal loss">Cross-entropy that down-weights easy examples; for rare classes.</Term>
+<Term word="Metric">What you report; not always what you train on.</Term>
+</Terms>
+
+### Recap
+
+1. The loss turns all of a model’s mistakes into one number to minimise.
+2. Squared error aims for averages; absolute error for medians; Huber is a robust compromise.
+3. The loss’s slope is the push training uses: it decides which mistakes dominate.
+4. Classification trains on smooth, margin-based losses like cross-entropy, not on raw accuracy.
+5. Choose the loss to match what you actually care about; report the metric separately.
+
+The playground at the top plots every loss and its gradient, and finds the best constant prediction for a dataset you can edit, with an outlier you can drag.

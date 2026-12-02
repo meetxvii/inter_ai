@@ -1,0 +1,100 @@
+<KeyIdea>
+
+A multilayer perceptron (MLP) is a stack of layers of simple neurons. Each neuron draws one simple cut through the data; the next layer combines those cuts into more complicated shapes. **Backpropagation** is how it learns: after each prediction it works backwards from the error and tells every weight how much it contributed, so each one can be nudged in the direction that reduces the error.
+
+</KeyIdea>
+
+### From one neuron to a team
+
+A single perceptron can only draw a straight line, so it can’t solve XOR (“one or the other, but not both”). But two perceptrons can each draw a line, and a third one can combine their answers.
+
+<XorFromLayers />
+
+That middle layer is called a **hidden layer**: it isn’t the input and it isn’t the answer, it’s the network’s own intermediate idea about the data. Here the hidden neurons learned “at least one” and “not both”; nobody told them to. With more hidden neurons, the network can combine more cuts into more complicated shapes.
+
+<MoreNeuronsMoreBends />
+
+Two more ingredients make this work in practice:
+
+- **A bend after each neuron.** Each neuron passes its weighted sum through an **activation function**, such as tanh or ReLU. Without it, a stack of layers would collapse into a single straight-line model, no matter how many layers you add. The activation is the bend that makes depth useful.
+- **Many layers.** One hidden layer with enough neurons can approximate almost any shape (the *universal approximation theorem*), but stacking several layers usually does it with far fewer neurons, because each layer builds on the previous layer’s shapes. That stacking is the “deep” in deep learning.
+
+### Training: millions of knobs
+
+A network that recognises cats might have millions of weights, each a knob. Training means turning every knob so that the network’s answers match the examples. For each knob we need to know: *if I turn this one up a little, does the error go up or down, and by how much?* That number is the knob’s **gradient**.
+
+You could find it by brute force: wiggle one knob, re-run the network, see what happens, then repeat for each of the millions of knobs. Far too slow. Backpropagation gets *all* of them in one backward sweep.
+
+### Backpropagation: passing the blame backwards
+
+Think of a factory assembly line that produced a faulty product. The inspector at the end measures how far off the product is. Then the blame is passed back along the line. The last station gets blamed in proportion to how much its work affected the final product. That station passes blame to each station that supplied it, again in proportion to how much each supply affected *its* work. And so on back to the start.
+
+That is backpropagation:
+
+1. **Forward pass**: feed an example through the network and get a prediction.
+2. **Loss**: measure how wrong it is.
+3. **Backward pass**: starting at the output, work out each weight’s share of the blame, one layer at a time, reusing the numbers from the forward pass. Mathematically this is the **chain rule** from calculus, applied layer by layer.
+4. **Update**: nudge every weight a little in the direction that reduces the error (gradient descent).
+
+<BlameGame />
+
+The wiggle test is the key insight: the blame number really does predict how the loss responds to a small change in that weight. Backpropagation computes all of those predictions for the price of roughly one extra pass through the network, whether it has ten weights or a hundred billion. That efficiency is what makes training modern AI possible at all.
+
+<Example title="It was invented more than once">
+
+The maths behind backpropagation was worked out in several forms from the 1960s and 70s (Seppo Linnainmaa’s 1970 work on automatic differentiation; Paul Werbos’s 1974 thesis). It became famous in 1986, when David Rumelhart, Geoffrey Hinton and Ronald Williams showed it could teach hidden layers to discover useful internal features. Every deep learning library today (PyTorch, TensorFlow, JAX) does it for you automatically.
+
+</Example>
+
+### Batches, epochs and the learning rate
+
+In practice:
+
+- The network doesn’t update after every single example, nor after all of them. It averages the blame over a small **mini-batch** (say 32 examples), then updates. That’s cheap and the slight noise even helps.
+- One pass through all the training data is an **epoch**. Training often runs for many epochs.
+- The **learning rate** sets the size of each nudge. Too small: painfully slow. Too large: the error bounces around or explodes.
+- To check it’s really learning (not memorising), we keep some examples aside as a **test set** and watch their error too. If training error keeps falling while test error rises, the network is **overfitting**.
+
+### What can go wrong
+
+- **Vanishing gradients**: in deep networks with squashing activations like sigmoid or tanh, the blame gets multiplied by small numbers at every layer and fades to almost nothing before it reaches the early layers, which then barely learn. ReLU activations, careful weight initialisation, batch normalisation and residual connections were all invented, in part, to fix this.
+- **Dead neurons**: a ReLU neuron that always outputs zero gets zero blame, so it never recovers.
+- **Bad starting weights**: if all weights start equal, every neuron in a layer learns the same thing. Weights start small and random.
+- **Overfitting**: with enough neurons, a network can memorise the training set. Regularisation, dropout and more data help.
+
+### Where you’ll meet it in real life
+
+<Example title="Everywhere in modern AI">
+
+Image recognition, speech recognition, translation, recommendation and large language models are all trained with backpropagation and gradient descent. The architectures differ (convolutions, attention), but they are all stacks of layers of weighted sums and activations, trained by passing blame backwards.
+
+</Example>
+
+<Example title="Tabular predictions and embeddings">
+
+Plain MLPs are still used directly: scoring ads, predicting delivery times, or as the small “head” on top of a big pretrained model that turns its features into a final answer. Every Transformer block contains an MLP, and these hold a large share of a language model’s weights.
+
+</Example>
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Layer">A row of neurons that all take the same inputs.</Term>
+<Term word="Hidden layer">A layer between input and output; it learns intermediate features.</Term>
+<Term word="Activation function">The bend after each neuron (tanh, ReLU, sigmoid). Without it, depth is useless.</Term>
+<Term word="Forward pass">Running an input through the network to get a prediction.</Term>
+<Term word="Loss">A number measuring how wrong the prediction is.</Term>
+<Term word="Gradient">How much the loss changes when one weight is nudged: that weight’s “blame”.</Term>
+<Term word="Backpropagation">Computing every gradient in one backward sweep with the chain rule.</Term>
+<Term word="Mini-batch / epoch">A small group of examples per update / one full pass over the data.</Term>
+</Terms>
+
+### Recap
+
+1. An MLP stacks layers of neurons; each layer combines the previous layer’s simple cuts into more complex shapes.
+2. Activation functions provide the bends that make extra layers worthwhile.
+3. Backpropagation passes the error backwards to give every weight its share of blame (its gradient).
+4. Gradient descent nudges every weight against its gradient, a mini-batch at a time.
+5. Watch for vanishing gradients, dead neurons and overfitting.
+
+The playground at the top trains an MLP live on the shared datasets. Its **Inspect one step** tab walks through the forward pass, loss, backward pass and update for a single example, number by number.

@@ -1,6 +1,8 @@
+import { losses } from "@/content/losses.generated";
+import { quizzes } from "@/content/quizzes.generated";
 import { modules } from "@/content/registry.generated";
 import { roadmap } from "@/content/roadmap";
-import { FAMILIES, type Family, type ModuleEntry, type Status } from "./types";
+import { FAMILIES, type Family, type LossGuide, type ModuleEntry, type QuizQuestion, type Status } from "./types";
 
 export function getModules(): ModuleEntry[] {
   return modules;
@@ -52,4 +54,22 @@ export function getCatalog(): { family: Family; label: string; items: CatalogIte
   return (Object.keys(FAMILIES) as Family[])
     .sort((a, b) => FAMILIES[a].order - FAMILIES[b].order)
     .map((family) => ({ family, label: FAMILIES[family].label, items: items.filter((i) => i.family === family) }));
+}
+
+export function getQuiz(slug: string): QuizQuestion[] {
+  return quizzes[slug] ?? [];
+}
+
+/** Every module's MCQ bank, keyed by slug. */
+export function getQuizBank(): Record<string, QuizQuestion[]> {
+  return quizzes;
+}
+
+export function getLosses(slug: string): LossGuide | undefined {
+  return losses[slug];
+}
+
+/** Every module's loss & metric guide, keyed by slug. */
+export function getLossBank(): Record<string, LossGuide> {
+  return losses;
 }

@@ -14,6 +14,9 @@ RULE = ManimColor("#2a313c")
 POSITIVE = ManimColor("#6fa6ff")  # class 1 · forward signal · positive weight
 NEGATIVE = ManimColor("#ff8f57")  # class 0 · gradient / backward signal · negative weight
 
+# Cluster ids only (k-means etc.). First two match POSITIVE / NEGATIVE.
+CATEGORICAL = [ManimColor(c) for c in ("#6fa6ff", "#ff8f57", "#4cc9b5", "#b392f0", "#e3b341", "#f07aae")]
+
 FONT = "DejaVu Sans"  # installed by default on Ubuntu; no LaTeX needed
 
 

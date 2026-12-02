@@ -1,0 +1,89 @@
+<KeyIdea>
+
+An autoencoder is a network trained to copy its input to its output through a narrow bottleneck. To succeed, it must learn a compact **code** that keeps what matters and drops the rest: a learned compression. A **variational autoencoder (VAE)** adds one rule: the codes must be spread out like a standard bell curve. That makes the code space smooth and orderly, so you can pick a random code, decode it, and get something new: the VAE is a generator.
+
+</KeyIdea>
+
+### Learning by copying through a keyhole
+
+Imagine describing a photo of a face to a sketch artist over a phone line, but you’re only allowed 32 numbers. You’d quickly learn to send the useful ones: face shape, hair, expression, lighting. You wouldn’t waste numbers on individual pixels.
+
+An autoencoder plays both roles:
+
+1. The **encoder** squeezes the input (say, 10,000 pixel values) into a short code (say, 32 numbers). This code is the **latent** representation, and the narrow layer is the **bottleneck**.
+2. The **decoder** rebuilds the input from the code.
+3. Training compares the rebuilt output with the original and adjusts both networks to make them match.
+
+No labels are needed: the input is its own target. That makes autoencoders a form of **self-supervised** learning.
+
+<OneNumberPerPoint />
+
+With only straight-line encoders and decoders, an autoencoder learns essentially what PCA finds. With neural networks, it can learn **curved** codes, like describing a point on a ring by its angle, which pack far more into the same few numbers.
+
+### What autoencoders are good for
+
+- **Compression and features**: the code is a compact summary you can feed to other models, cluster, or visualise.
+- **Denoising**: train it to rebuild clean images from deliberately noisy copies; it learns to remove noise.
+- **Anomaly detection**: an autoencoder trained only on normal data rebuilds normal things well and unusual things badly. A large rebuild error is an alarm.
+
+<Example title="Spotting faulty machines">
+
+A factory records vibration from healthy motors and trains an autoencoder on it. In operation, each new recording is encoded and rebuilt. When a bearing starts to fail, its vibration pattern is unlike anything seen in training, the rebuild error jumps, and maintenance is called before the motor breaks.
+
+</Example>
+
+### Why a plain autoencoder can’t invent
+
+If the decoder can rebuild faces from codes, can we make new faces by decoding new codes? With a plain autoencoder, usually not well. It places codes wherever is convenient for rebuilding, with no reason to keep them tidy: clumps here, gaps there, an odd range. Pick a code in a gap and the decoder, never trained there, produces something strange.
+
+The **VAE** (Kingma and Welling, 2013) fixes this with two changes:
+
+1. The encoder outputs not one code but a small *cloud*: a centre and a spread. During training, the code is sampled from that cloud, so nearby codes must all decode to similar things. The space becomes smooth.
+2. A penalty (the **KL divergence**) pushes all those clouds toward a single standard bell curve, centred on zero with spread one. The space becomes organised and gap-free.
+
+<CodeSpace />
+
+There’s a trade-off, set by the weight on the penalty (often called **β**): more penalty means a tidier, more generative space but blurrier reconstructions; less penalty means sharper copies but a messier space. VAEs are known for slightly blurry images for exactly this reason.
+
+<Example title="Walking through the space">
+
+Because a VAE’s code space is smooth, you can take the codes of two images and walk in a straight line between them, decoding as you go: a face gradually turns its head, or smiles. With the right training, individual code directions sometimes line up with human-meaningful features like smile, glasses or hair colour.
+
+</Example>
+
+### Where you’ll meet them in real life
+
+<Example title="Inside image generators">
+
+Popular image generators such as Stable Diffusion don’t run diffusion on raw pixels. They first compress each image with a VAE-style autoencoder into a much smaller latent grid, generate in that small space (which is far cheaper), and use the decoder to turn the result back into a full-size image.
+
+</Example>
+
+<Example title="Science and drug discovery">
+
+Researchers have used VAEs to learn smooth code spaces of molecules, then search those spaces for codes that decode to molecules with desired properties. Biologists use them to summarise single-cell gene measurements into a handful of numbers.
+
+</Example>
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Encoder / decoder">Squeezes input into a code / rebuilds input from the code.</Term>
+<Term word="Latent code (latent space)">The compact numbers in the middle, and the space they live in.</Term>
+<Term word="Bottleneck">The narrow layer that forces compression.</Term>
+<Term word="Reconstruction error">How different the rebuilt output is from the input.</Term>
+<Term word="Denoising autoencoder">Trained to rebuild clean inputs from noisy ones.</Term>
+<Term word="VAE">An autoencoder whose codes are pushed toward a standard bell curve, so it can generate.</Term>
+<Term word="KL divergence">The penalty measuring how far the codes are from the bell curve.</Term>
+<Term word="Reparameterisation trick">Sampling the code as centre + spread × noise, so training can backpropagate through it.</Term>
+</Terms>
+
+### Recap
+
+1. An autoencoder learns to copy input to output through a narrow code, learning a compression.
+2. Non-linear encoders learn curved codes that beat PCA.
+3. Uses: features, denoising, anomaly detection via rebuild error.
+4. A VAE samples codes from clouds and pushes them toward a bell curve, making a smooth, gap-free space you can sample from.
+5. The trade-off: tidier space versus sharper reconstructions.
+
+The playground at the top trains an autoencoder or VAE with a one-number code on 2-D shapes, showing the reconstructions and the code space, with an adjustable KL weight.

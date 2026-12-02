@@ -1,0 +1,94 @@
+<KeyIdea>
+
+A recurrent neural network (RNN) reads a sequence one item at a time (words, notes, daily prices), carrying a small running summary called the **hidden state**. At each step it combines the new item with its summary to produce an updated summary, using the same weights every time. It was the standard way to handle sequences for decades, but it forgets long-ago items, a problem LSTMs and later Transformers solved.
+
+</KeyIdea>
+
+### Order matters
+
+“Dog bites man” and “man bites dog” contain the same words. A model that just counts words can’t tell them apart. Language, speech, music, sensor readings and stock prices are all **sequences**: the meaning depends on order and on what came before.
+
+An ordinary network takes a fixed-size input all at once. A sentence can be 3 words or 300. We need a model that reads at its own pace and remembers what it has read so far.
+
+### Reading with a running summary
+
+Think about how you read this sentence. You don’t hold every word in mind; you keep a running sense of what it’s about, and update that sense with each new word. An RNN does the same:
+
+1. Start with an empty summary (the **hidden state**, usually a list of numbers).
+2. Read the first item. Combine it with the summary to get a new summary.
+3. Read the next item, combine it with the *updated* summary, and so on.
+4. At the end (or at every step), use the summary to make predictions.
+
+The crucial trick: the same small network, with the **same weights**, does the combining at every step. That is why it can handle sequences of any length, and why what it learns about a word at position 3 also applies at position 300.
+
+<ReadingOneWordAtATime />
+
+Drawing the same network once per step, as above, is called **unrolling**. Unrolled, an RNN looks like a very deep network, one layer per time step, with every layer sharing its weights.
+
+### Training: backpropagation through time
+
+To train an RNN, unroll it over the sequence, run it forward, measure the error, and backpropagate through the whole unrolled chain. This is **backpropagation through time (BPTT)**. Because the weights are shared, each weight collects blame from every time step it was used in.
+
+For very long sequences, people usually backpropagate through only the last few dozen steps at a time (*truncated BPTT*), which is cheaper but means the network can’t learn dependencies longer than that window.
+
+### The weakness: short memory
+
+Each step, the previous summary gets multiplied by the recurrent weights and squashed by tanh. Information from long ago is multiplied again and again. If the effective multiplier is less than 1, the old information fades away exponentially; more than 1, and it blows up.
+
+<HowLongItRemembers />
+
+The learning signal flowing backwards suffers the same fate: this is the **vanishing (or exploding) gradient** problem again, now across time instead of across layers. In practice, plain RNNs struggle to connect things more than about 10–20 steps apart. In “The cat, which my neighbour adopted from the shelter last spring after months of searching, **was** asleep”, getting *was* (not *were*) right requires remembering *cat* across a dozen words.
+
+Exploding gradients have a simple fix: **gradient clipping**, which caps the size of each update. Vanishing gradients needed a new design: the gated cells of the **LSTM** and **GRU**.
+
+### Shapes of sequence tasks
+
+- **Many to one**: read a whole review, output one sentiment.
+- **One to many**: from one image, generate a caption word by word.
+- **Many to many, aligned**: tag every word in a sentence (noun, verb…), or predict tomorrow’s value from each day.
+- **Many to many, encoder–decoder**: read a whole sentence in English, then write a sentence in French. One RNN encodes into a final summary, another decodes from it. This was the setup of the first neural machine translation systems.
+
+### Where you’ll meet it in real life
+
+<Example title="Phone keyboards">
+
+Predictive text and next-word suggestions on phones were among the first mass-market uses of recurrent networks, chosen because they are small and run quickly on the device.
+
+</Example>
+
+<Example title="Speech and translation, 2014–2017">
+
+Speech recognition in voice assistants and the first neural versions of online translation services were built on recurrent networks (mostly LSTMs). Around 2017–2018 most of these moved to Transformers.
+
+</Example>
+
+<Example title="Time series">
+
+Forecasting electricity demand, detecting anomalies in machine sensor streams, or recognising activities from a smartwatch’s accelerometer are natural fits: the data arrives one step at a time and the model keeps a running state.
+
+</Example>
+
+The recurrent idea is also making a comeback: **state-space models** such as Mamba and modern RNN variants keep a running state like an RNN, but are designed to train in parallel and remember much further back.
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Sequence">Data where order matters: text, audio, time series.</Term>
+<Term word="Time step">One position in the sequence.</Term>
+<Term word="Hidden state">The running summary passed from step to step.</Term>
+<Term word="Weight sharing (over time)">The same weights used at every step.</Term>
+<Term word="Unrolling">Drawing the RNN once per time step, like a deep network.</Term>
+<Term word="BPTT">Backpropagation through time: backprop over the unrolled sequence.</Term>
+<Term word="Gradient clipping">Capping update sizes to stop exploding gradients.</Term>
+<Term word="Encoder–decoder">One RNN reads the input, another writes the output.</Term>
+</Terms>
+
+### Recap
+
+1. An RNN reads a sequence step by step, updating a hidden state that summarises what it has seen.
+2. The same weights are used at every step, so any length works.
+3. It is trained with backpropagation through the unrolled sequence.
+4. Repeated multiplication makes it forget old information and makes gradients vanish or explode.
+5. Gated cells (LSTM, GRU) and later attention were invented to fix the short memory.
+
+The playground at the top sends a single pulse through an RNN and shows how much of it survives in the state, and how much gradient flows back, as you change the recurrent strength.

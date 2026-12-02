@@ -1,9 +1,11 @@
 "use client";
 
+import { useHydrated } from "@/lib/viz/useHydrated";
 import type { Net } from "./algo";
 
 /** Weights as edges: blue positive, orange negative, thickness ∝ |w|. */
 export function NetworkDiagram({ net }: { net: Net }) {
+  const hydrated = useHydrated(); // edge widths come from weights: render after hydration only
   const sizes = [net.layers[0].nIn, ...net.layers.map((l) => l.nOut)];
   const W = 320;
   const H = 190;
@@ -18,7 +20,7 @@ export function NetworkDiagram({ net }: { net: Net }) {
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" role="img" aria-label={`Network ${sizes.join("-")}, edges show weights`}>
-      {net.layers.map((layer, l) =>
+      {hydrated && net.layers.map((layer, l) =>
         layer.W.map((w, k) => {
           const j = Math.floor(k / layer.nIn);
           const i = k % layer.nIn;

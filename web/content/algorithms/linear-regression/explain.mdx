@@ -1,0 +1,131 @@
+<KeyIdea>
+
+Linear regression predicts a number by drawing the best straight line through past examples. “Best” means the line whose misses, squared and added up, are as small as possible. With more than one input it is the same idea: each input gets a weight that says how much it is worth, and the prediction is the weighted sum.
+
+</KeyIdea>
+
+### The question it answers
+
+You run an ice-cream stand. On hot days you sell more, on cold days fewer. Tomorrow will be 30 °C: how many cones should you prepare?
+
+You have a notebook of past days: temperature and cones sold. Plot them and you see a cloud of dots drifting upward. Linear regression draws one straight line through that cloud, and reads tomorrow’s answer off the line.
+
+A straight line needs only two numbers:
+
+- **the slope**: how many extra cones each extra degree brings (say, 8 cones per °C);
+- **the height**, also called the intercept: where the line sits, the starting amount before temperature adds anything.
+
+So the whole “model” is: *cones = starting amount + 8 × temperature*. Learning means finding those two numbers from the data.
+
+<Example title="Taxi fares">
+
+A taxi fare is the textbook straight line: a fixed charge to get in, plus a price per kilometre. If you only had a pile of old receipts (distance, price), linear regression would recover both numbers for you: the intercept is the flag-fall charge and the slope is the per-km rate.
+
+</Example>
+
+### What “best line” means
+
+No line passes through every dot. Each day the line will be a little off: that gap is the **miss** (statisticians call it the **residual**). We want the line with the smallest misses overall.
+
+The standard rule: square each miss and add them up. Then pick the line with the smallest total. Squaring does two useful things. A miss above the line and a miss below can’t cancel out, because squares are never negative. And big misses count a lot: a miss of 4 costs 16, four misses of 1 cost only 4. In the picture below, the squaring is literal: each miss is drawn as a square, and the goal is to make the total orange area as small as possible.
+
+<FitByHand />
+
+This rule is called **least squares**, and the score it uses is the **mean squared error (MSE)**: the average of the squared misses.
+
+### Two ways to find it
+
+**The shortcut formula.** For a straight line and squared misses, mathematicians worked out a formula (the *normal equation*) that jumps straight to the best slope and height. Spreadsheets use it when you click “add trendline”. It is exact, and fast when there are only a few inputs.
+
+**Walking downhill.** For every possible slope there is a total error. Plot error against slope and you get a smooth bowl. The best slope sits at the bottom. **Gradient descent** finds it the way you would find the bottom of a valley in fog: feel which way the ground tilts under your feet, take a step downhill, repeat. The tilt is the **gradient**; the step size is the **learning rate**.
+
+<DownTheBowl />
+
+Small steps are safe but slow. Bigger steps get there faster, until they become so big they jump over the bottom. Too big and each jump lands higher than the last, and the numbers blow up. Picking the learning rate is a real skill, and it matters for every neural network too: they are all trained this way.
+
+Why walk when there is a formula? With millions of examples and thousands of inputs the formula gets expensive (it needs a big matrix calculation), while walking downhill works on small batches of data at a time. Neural networks have no formula at all, so walking is the only option.
+
+### More than one input
+
+Real predictions use many inputs. A house price might be:
+
+*price = 50,000 + 2,000 × square metres + 10,000 × bedrooms − 1,000 × age in years*
+
+Each number in front of an input is a **weight** (or coefficient). It reads like a price list: every extra square metre adds 2,000, every year of age takes off 1,000. The line becomes a flat sheet (a *plane*) in 3-D, and a “hyperplane” beyond that, but the idea and the training are exactly the same.
+
+That readability is linear regression’s superpower. A bank, a doctor or a regulator can look at the weights and see why a prediction came out the way it did.
+
+<Example title="Pricing a house">
+
+Property websites estimate a home’s value from size, rooms, location and age. The simplest version is a linear regression trained on recent sales. Its weights double as a summary of the market: “in this area, a garden adds about 15,000”.
+
+</Example>
+
+### When one data point shouts too loudly
+
+Squaring makes big misses count a lot. That is fair when big misses are real, and unfair when one of them is a typo, a broken sensor or a day the stand was closed. A single wild point can drag the whole line toward itself.
+
+<OutlierTug />
+
+The fix is to use a more forgiving score. **Huber loss** squares small misses, as usual, but grows only in a straight line for big ones, so one wild point can’t take over. Other options are to look at the data and remove obvious errors, or to use a score based on absolute misses instead of squared ones.
+
+### When the pattern isn’t straight
+
+Some relationships curve. Linear regression can still handle many of them, with a trick: give it extra, made-up inputs such as temperature² or the logarithm of income. The model is still a weighted sum, so it is still “linear”. *Linear* means linear in the weights, not that the picture is a straight line.
+
+<BendTheLine />
+
+Look at the misses after fitting. If they are random, the model has captured the pattern. If they make a shape (a U, a wave, a funnel), the model is missing something, and that shape tells you what to add.
+
+### Things that trip people up
+
+- **Don’t predict far outside your data.** Your notebook covers 10–35 °C. At 50 °C the line says “sell twice as much”; in reality nobody leaves the house. A line is only trustworthy where you had examples.
+- **A weight is not a cause.** If umbrella sales and taxi rides rise together, the weight between them is large, but umbrellas don’t cause taxi rides; rain causes both. Regression finds patterns, not reasons.
+- **Inputs that move together confuse the weights.** Include both “size in m²” and “size in square feet” and the model can split the credit between them in silly ways (one huge positive weight, one huge negative). Predictions stay fine; the weights stop making sense.
+- **Too many inputs for too little data overfits.** With 20 houses and 20 inputs, the model can pass through every point and learn nothing general. **Ridge** and **lasso** regression add a penalty for big weights to keep it honest (lasso can switch useless inputs off entirely).
+
+### Where you’ll meet it in real life
+
+<Example title="Forecasting demand">
+
+Supermarkets predict how much of each product to order from day of week, weather, holidays and promotions. Even when fancier models are used, a linear regression is often the baseline they must beat.
+
+</Example>
+
+<Example title="Measuring an effect">
+
+“How much does each extra year of education add to salary, holding age and region fixed?” Economists and medical researchers answer questions like this with linear regression, because the weights are the answer.
+
+</Example>
+
+<Example title="Calibrating instruments">
+
+A cheap temperature sensor reads a little high and drifts with heat. Fit a line from sensor reading to a reference thermometer, and the slope and intercept become the correction you apply forever after.
+
+</Example>
+
+It also hides inside bigger systems: the last layer of many neural networks that output a number (an age, a price, a score) is a linear regression on features the network learned.
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Feature">An input column, like temperature or square metres.</Term>
+<Term word="Weight (coefficient)">How much one unit of a feature adds to the prediction. The slope.</Term>
+<Term word="Intercept (bias)">The starting amount when every feature is zero. The height of the line.</Term>
+<Term word="Residual">The miss: the real value minus the prediction.</Term>
+<Term word="MSE">Mean squared error: the average of the squared misses. The score least squares minimises.</Term>
+<Term word="Normal equation">The exact formula for the least-squares weights.</Term>
+<Term word="Gradient descent">Finding the best weights by repeatedly stepping downhill on the error.</Term>
+<Term word="Learning rate">The size of each downhill step.</Term>
+<Term word="Huber loss">A forgiving score: squared for small misses, straight-line for big ones, so outliers matter less.</Term>
+</Terms>
+
+### Recap
+
+1. Linear regression predicts a number as a starting amount plus a weight times each input.
+2. It picks the weights that make the squared misses as small as possible (least squares).
+3. A formula gives the answer directly; gradient descent walks down to it, and scales to huge data.
+4. Squared misses let outliers bully the line; Huber loss or cleaning the data fixes that.
+5. Add made-up inputs (like x²) to fit curves. Check the misses for patterns, and don’t trust predictions far outside your data.
+
+The playground at the top fits the same model with gradient descent on four datasets. Watch the solid line chase the dashed formula answer, and try the outlier dataset with both losses.

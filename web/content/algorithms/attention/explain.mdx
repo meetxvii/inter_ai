@@ -1,0 +1,89 @@
+<KeyIdea>
+
+Attention lets every part of the input look at every other part and decide what is relevant right now. Each word asks a question (a **query**), every word offers a label (a **key**) and some content (a **value**); the query is compared with all the keys, and the word gathers a blend of the values, weighted by how well each key matched. It is the core operation of Transformers and every modern language model.
+
+</KeyIdea>
+
+### Why “looking around” matters
+
+Read this: *“The cat chased the dog because it was bored.”* What does *it* refer to? You find out by glancing back at the sentence and deciding which earlier word fits. Now: *“She sat on the river bank.”* You know it’s not a money bank because of *river*.
+
+Words get their meaning from other words, sometimes nearby, sometimes far away. A recurrent network has to squeeze everything it has read into one running summary and hope the right detail survives. **Attention** instead lets each word look directly at every other word and pull in what it needs.
+
+### A fuzzy dictionary lookup
+
+A normal dictionary lookup is exact: you give a key, you get exactly one value. Attention is a *soft* lookup: you give a question, and every entry answers a bit, more if it matches the question better.
+
+Three ingredients:
+
+- **Query**: what am I looking for?
+- **Key**: what does each entry say it’s about?
+- **Value**: what each entry actually contains, handed over if chosen.
+
+Compare the query with every key (a dot product: a similarity score), turn the scores into percentages that add up to 100% (the **softmax**), and return the weighted average of the values.
+
+<SoftLookup />
+
+The **sharpness** dial plays the role of the scaling in real attention. Very sharp attention behaves almost like an exact lookup (one winner takes all); very soft attention blends everything equally. Transformers divide the scores by the square root of the vector size precisely to stop them getting too sharp too early, which would make learning unstable.
+
+### Self-attention: words looking at each other
+
+In **self-attention**, the queries, keys and values all come from the same sentence. Every word produces all three (by multiplying its embedding by three learned matrices), and every word attends to every word, including itself. The result: each word gets a new vector that blends in information from the words that matter to it.
+
+<WhoLooksAtWhom />
+
+After attention, “bank” isn’t just the dictionary word *bank* any more; it’s “bank, as in the side of a river”. That is how Transformers build **contextual** meanings.
+
+<Example title="Where attention came from: translation">
+
+Attention was introduced in 2014 for machine translation. An RNN translator had to compress a whole English sentence into one vector before writing the French. Bahdanau, Cho and Bengio let the decoder, while writing each French word, look back over all the English words and focus on the relevant ones. Translation of long sentences improved dramatically, and the attention weights even showed sensible word alignments, like *European Economic Area* ↔ *zone économique européenne*, with the order flipped.
+
+</Example>
+
+### Several heads, several questions
+
+One round of attention answers one kind of question. **Multi-head attention** runs several in parallel, each with its own query, key and value matrices: one head might track “which noun does this pronoun refer to”, another “which word is this adjective describing”, another just “what was the previous word”. Their results are combined. Large models have dozens of heads per layer.
+
+### Masks: no peeking
+
+When a model writes text one word at a time, a word must not attend to words that come after it (they haven’t been written yet). A **causal mask** blocks attention to future positions. That is how GPT-style models are trained to predict the next word.
+
+### The cost
+
+Every word attends to every other word, so the work grows with the *square* of the length: double the text, four times the attention computation. That is why language models have a maximum **context window**, and why there is a lot of research into faster attention (FlashAttention makes the exact computation much faster on GPUs; other methods approximate it).
+
+### Where you’ll meet it in real life
+
+<Example title="Every large language model">
+
+Chatbots, coding assistants and translation systems are stacks of attention layers. When a model answers a question about a long document you pasted, attention is how the words of its answer reach back to the relevant sentences.
+
+</Example>
+
+<Example title="Beyond text">
+
+Vision Transformers split an image into patches and let patches attend to each other. Speech models attend over slices of audio. AlphaFold 2 used attention over amino acids to predict how proteins fold, work recognised by the 2024 Nobel Prize in Chemistry.
+
+</Example>
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Attention">A weighted blend of values, weighted by how well each key matches a query.</Term>
+<Term word="Query / key / value">What I’m looking for / what each item is about / what each item contains.</Term>
+<Term word="Softmax">Turns scores into weights that are positive and add up to 1.</Term>
+<Term word="Self-attention">Queries, keys and values all come from the same sequence.</Term>
+<Term word="Multi-head attention">Several attentions in parallel, each learning its own kind of relationship.</Term>
+<Term word="Causal mask">Blocks attention to future positions, for text generation.</Term>
+<Term word="Context window">The maximum number of tokens a model can attend over at once.</Term>
+</Terms>
+
+### Recap
+
+1. Attention is a soft lookup: compare a query with every key, and blend the values by match strength.
+2. In self-attention every word does this over the whole sentence, gaining context-aware meaning.
+3. Multiple heads learn different kinds of relationships in parallel.
+4. Causal masks stop words looking at the future when generating text.
+5. Cost grows with the square of the length, which limits context windows.
+
+The playground at the top lets you drag a query among keys, change the temperature and scaling, and see a full self-attention heatmap for two sentences, with and without a causal mask.

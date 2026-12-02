@@ -1,0 +1,16 @@
+### Re-centre, re-scale, repeat
+
+As a network trains, the numbers flowing out of each layer drift: their average moves and their spread grows or shrinks. Every later layer has to keep adapting to a moving target, and badly scaled values saturate activations or slow learning.
+
+Batch normalization resets this at every layer. For each feature, it takes the current mini-batch, subtracts the batch average and divides by the batch spread, so the values have mean 0 and spread 1 again. Then two learned numbers, a scale and a shift, let the network choose a different scale if that helps.
+
+In the playground, mis-scale the initial weights so the plain network's signal collapses. The batch-normalised version stays level at every layer.
+
+### The catches
+
+The statistics come from the batch, so small batches give noisy estimates; the playground shows how much one unit's batch mean jumps around. At inference there's no batch, so the network uses averages collected during training instead, and forgetting to switch modes is a classic bug. Transformers use layer normalization instead, which normalises across the features of each example and doesn't care about batch size at all.
+
+Try these:
+
+- Set the init scale to 0.2 with tanh and compare the two spread lines.
+- Drop the batch size to 4 and look at the batch-mean noise.

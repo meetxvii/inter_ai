@@ -1,0 +1,122 @@
+<KeyIdea>
+
+Logistic regression answers yes/no questions with a probability: “82% chance this email is spam”. It adds up weighted evidence, just like linear regression, then squashes the total through an S-shaped curve so the answer always lands between 0% and 100%. A threshold you choose then turns the probability into a decision.
+
+</KeyIdea>
+
+### Yes-or-no questions
+
+Many everyday predictions are not “how much?” but “which one?”. Is this email spam? Will this customer cancel their subscription? Is this card payment fraud? Will this patient be readmitted within 30 days?
+
+The answer is one of two classes, but a good model should also say *how sure* it is. “Spam, 99%” and “spam, 51%” call for different actions. Logistic regression gives exactly that: a probability for the “yes” class.
+
+Despite the name, it is used for **classification**, not regression. The “regression” part is historical: inside, it still computes a weighted sum like linear regression does.
+
+### Step 1: add up the evidence
+
+Each input gets a weight, as in linear regression. For a spam filter:
+
+*score = −3 + 1.5 × (number of links) + 2 × (words in ALL CAPS) − 4 × (sender is in your contacts)*
+
+Positive weights push toward “spam”, negative ones toward “not spam”. The result is a **score** (also called the *log-odds* or *logit*) that can be any number: −10, 0.3, +25.
+
+### Step 2: squash it into a probability
+
+A score of +25 isn’t a probability. So the score goes through the **sigmoid** (or logistic) function, an S-shaped curve:
+
+- very negative scores become nearly 0%,
+- a score of 0 becomes exactly 50%,
+- very positive scores become nearly 100%.
+
+The curve never quite reaches 0 or 100%, which suits real life: the model is never *certain*. Here it is with one input, hours studied, predicting the chance of passing an exam.
+
+<PassCurve />
+
+The **steepness** is the weight: how fast the chance rises with each extra hour. The **50/50 point** comes from the intercept. With more inputs the S-curve becomes an S-shaped surface, but the idea is the same.
+
+### How it learns: avoid confident mistakes
+
+With linear regression we squared the misses. Here the outputs are probabilities, so we use a score that fits them better: **log loss** (also called **cross-entropy**). Think of it as a *surprise score*. If the model gave the true answer a high probability, it isn’t surprised and the penalty is small. If it gave the truth a low probability, it is very surprised and the penalty is large.
+
+<SurpriseScore />
+
+The penalty is minus the logarithm of the probability the model gave to what actually happened. The logarithm is what makes confident mistakes so expensive: going from 10% to 1% to 0.1% adds the same big penalty each time. A model trained this way learns to say “I’m not sure” rather than bluff.
+
+Training finds the weights with the lowest average surprise over all examples. There is no shortcut formula this time, so it walks downhill with **gradient descent**, the same way as linear regression. The good news: the error surface is still a single smooth bowl, so there is one best answer and the walk always finds it.
+
+### From probability to decision: the threshold
+
+The model says “73% spam”. Do you block the email? That’s your call, not the model’s. You pick a **threshold**: above it, act; below it, don’t. 50% is the default, but rarely the best choice.
+
+<SpamThreshold />
+
+Every threshold trades two kinds of mistake against each other:
+
+- a **false positive** (false alarm): a real email sent to junk, a healthy patient told to come back for tests;
+- a **false negative** (a miss): spam in the inbox, an illness not spotted.
+
+Which is worse depends on the job. A cancer screening test should rarely miss, even if that means many false alarms that a follow-up test clears up. A spam filter should rarely bin a real email, even if some spam gets through. The model stays the same; only the threshold moves.
+
+<Example title="Credit scoring">
+
+Many banks have used logistic regression to estimate the probability that a loan applicant will default, from income, existing debts, payment history and so on. Lending policy is then a threshold: approve below 5% risk, review between 5% and 15%, decline above. Because each weight is visible, the bank can tell an applicant which factors counted against them, something regulators often require.
+
+</Example>
+
+### The boundary is a straight line
+
+The 50% line (where the score is exactly 0) is called the **decision boundary**. Because the score is a weighted sum, that boundary is always straight: a line in 2-D, a flat plane in 3-D. When the two classes sit on either side of some straight line, that’s fine. When one class surrounds the other, no straight line can separate them.
+
+<CurvedBoundary />
+
+As with linear regression, the fix is to give the model better ingredients: squared terms, products of inputs, or features a domain expert knows matter. If you need a boundary that bends in complicated ways and you can’t guess the right ingredients, that is when trees, kernels or neural networks take over.
+
+### Things that trip people up
+
+- **Unbalanced classes.** If 1 email in 1,000 is a scam, a model that always says “fine” is 99.9% accurate and completely useless. Look at how many of the rare class you catch, not just overall accuracy, and consider weighting the rare class more during training.
+- **Perfectly separable data.** If a straight line separates the classes perfectly, the weights grow forever (steeper is always a little better). A small penalty on big weights (**L2 regularisation**) stops that and usually improves predictions on new data.
+- **Weights are about odds, not probabilities.** A weight of 0.7 on “has a past late payment” means that feature multiplies the *odds* of default by about 2 (e to the power 0.7), not that it adds 70%.
+- **Scale your inputs.** Income in the hundreds of thousands next to age in years makes gradient descent slow and the weights hard to compare.
+
+### Where you’ll meet it in real life
+
+<Example title="Medicine">
+
+Clinical risk scores, like the chance of a heart attack in the next ten years from age, blood pressure, cholesterol and smoking, are often logistic regressions. Doctors trust them partly because each factor’s effect is spelled out.
+
+</Example>
+
+<Example title="Ads and recommendations">
+
+“Will this person click this ad?” is a yes/no question asked billions of times a day. For years, large ad systems used logistic regression over millions of features because it is fast to train, fast to run and gives a calibrated probability to bid with.
+
+</Example>
+
+<Example title="Inside neural networks">
+
+A neural network that answers a yes/no question usually ends with exactly this: a weighted sum and a sigmoid, trained with log loss. The rest of the network learns the good ingredients; the last layer is a logistic regression on top of them. With more than two classes, the sigmoid is replaced by its big brother, the **softmax**.
+
+</Example>
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Classification">Predicting a category (spam / not spam) rather than a number.</Term>
+<Term word="Sigmoid (logistic function)">The S-curve that turns any score into a probability between 0 and 1.</Term>
+<Term word="Logit (log-odds)">The raw weighted-sum score before squashing.</Term>
+<Term word="Log loss (cross-entropy)">The surprise score: minus the log of the probability given to the true answer.</Term>
+<Term word="Decision boundary">Where the probability is exactly 50%; always straight for plain logistic regression.</Term>
+<Term word="Threshold">The probability above which you act. Your choice, not the model’s.</Term>
+<Term word="False positive / false negative">A false alarm / a miss.</Term>
+<Term word="Softmax">The many-class version of the sigmoid: turns several scores into probabilities that add to 1.</Term>
+</Terms>
+
+### Recap
+
+1. Logistic regression adds up weighted evidence into a score, then squashes it with the sigmoid into a probability.
+2. It learns by minimising log loss, which punishes confident mistakes hardest.
+3. Training walks downhill on a single smooth bowl, so it always finds the best weights.
+4. A threshold turns probabilities into decisions; moving it trades false alarms against misses.
+5. Its boundary is straight. Add features like x² for curves, or switch to a more flexible model.
+
+The playground at the top trains the same model step by step on five datasets. Try **Circles** with and without the quadratic features, and watch the training and test loss.

@@ -1,0 +1,91 @@
+<KeyIdea>
+
+Training a network means walking downhill on a landscape of error, in fog: at each spot you can only feel the slope under your feet. An optimiser is the walking strategy. Plain gradient descent takes a step straight down the slope. **Momentum** lets you build up speed like a rolling ball. **Adam**, the most popular today, also gives every direction its own step size, so steep directions get small careful steps and flat ones get bigger strides.
+
+</KeyIdea>
+
+### Walking downhill in fog
+
+Every setting of a network’s weights has an error. Picture all possible settings as a landscape: height is the error. Training is a search for a low valley. The catch: the landscape has millions of dimensions and you can’t see it. All you can measure is the slope right where you stand (the **gradient**, from backpropagation).
+
+The simplest strategy, **gradient descent**: feel the slope, take a step straight downhill, repeat. The size of each step is the **learning rate**.
+
+In real training, the slope is measured on a small random batch of examples, not the whole dataset, so each reading is a little noisy. That is **stochastic gradient descent (SGD)**. The noise is not all bad: it can shake the walker out of small dips.
+
+### The trouble with straight downhill
+
+Real error landscapes are rarely nice round bowls. Very often they are long, narrow valleys: steep in some directions, almost flat in others. Plain gradient descent struggles there.
+
+<ZigZag />
+
+The steepest direction points mostly across the valley, not along it, so the walker bounces from wall to wall while barely moving toward the bottom. Make the step smaller to stop the bouncing and progress along the floor slows to a crawl. Make it bigger and it flies out of the valley. One step size can’t suit both directions.
+
+### Momentum: a rolling ball
+
+A heavy ball rolling down the same valley behaves better: it builds up speed along the floor, and its side-to-side wobbles partly cancel out. **Momentum** gives the walker that memory: each step is mostly the previous step, plus a bit of the new slope. A common setting keeps 90% of the previous velocity.
+
+**Nesterov momentum** is a small refinement: it looks at the slope where the momentum is about to carry you, not where you are, so it brakes a little earlier before overshooting.
+
+### Adaptive steps: Adam and friends
+
+The other idea is to give every direction (every weight) its own step size. Directions with consistently big slopes get smaller steps; directions with tiny slopes get bigger ones. **AdaGrad** and **RMSProp** do this by keeping a running average of how large each weight’s recent slopes have been, and dividing by it.
+
+**Adam** (2014) combines both ideas: momentum for direction, plus per-weight step sizes. It works well with little tuning across a huge range of problems, which is why it (and its variant **AdamW**) is the default for training Transformers and most deep networks today.
+
+<Race />
+
+No optimiser wins everywhere. Momentum shines in long valleys. Adam is robust and quick to get going, but each Adam step is roughly fixed in length, so its learning rate has a different meaning from SGD’s. Plain SGD with momentum is still often preferred for training image classifiers, where it tends to generalise slightly better when carefully tuned.
+
+<Example title="Hiking analogies, made concrete">
+
+Plain descent is a hiker who looks only at their feet. Momentum is a cyclist freewheeling downhill: hard to stop, quick on long slopes. Adam is a hiker who has learned, for each direction, how treacherous it usually is, and lengthens or shortens their stride accordingly.
+
+</Example>
+
+### The learning rate still rules
+
+Whatever the optimiser, the learning rate is the single most important setting:
+
+- **Too high**: the loss bounces around or explodes (“NaN” in the logs).
+- **Too low**: training is slow and may stall on plateaus.
+- **Schedules**: most real training changes the learning rate over time. A short **warm-up** from tiny to full size avoids early instability, then a gradual **decay** (often a smooth cosine curve) lets the model settle into a good valley.
+
+A practical recipe: start from a known-good default for your type of model (for example Adam with learning rate around 0.001, or AdamW at about 0.0003 for Transformers), try a few values ten times larger and smaller, and add warm-up and decay.
+
+### Where you’ll meet it in real life
+
+<Example title="Training large language models">
+
+Models like GPT are trained with AdamW, a learning-rate warm-up over the first few thousand steps, then a cosine decay, across trillions of words. The optimiser has to store two extra numbers (momentum and step-size history) for every weight, which is a large share of the memory needed during training.
+
+</Example>
+
+<Example title="Online learning and recommendations">
+
+Recommendation systems update continuously as users click. Adaptive optimisers like AdaGrad suit this well: rarely seen items (sparse features) get larger updates when they do show up, so the model learns about them from few examples.
+
+</Example>
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Gradient descent">Step against the slope of the error.</Term>
+<Term word="SGD">Gradient descent with slopes measured on small random batches.</Term>
+<Term word="Learning rate">The step size. The most important setting.</Term>
+<Term word="Momentum">Keep most of the previous step; build speed in consistent directions.</Term>
+<Term word="Nesterov">Momentum that measures the slope at the look-ahead point.</Term>
+<Term word="RMSProp / AdaGrad">Per-weight step sizes based on how large recent slopes were.</Term>
+<Term word="Adam / AdamW">Momentum plus per-weight step sizes; AdamW handles weight decay properly.</Term>
+<Term word="Warm-up / decay">Raising, then lowering, the learning rate over training.</Term>
+<Term word="Saddle point">A pass between hills: flat in the middle, uphill some ways, downhill others.</Term>
+</Terms>
+
+### Recap
+
+1. Training walks downhill on the error landscape, feeling only the local slope.
+2. Narrow valleys make plain gradient descent zig-zag; one step size can’t fit every direction.
+3. Momentum adds speed and smooths out the zig-zags.
+4. Adam adds per-weight step sizes on top, and is the robust default.
+5. The learning rate and its schedule matter more than the choice of optimiser.
+
+The playground at the top races all five optimisers on several landscapes, with adjustable learning rate and gradient noise.

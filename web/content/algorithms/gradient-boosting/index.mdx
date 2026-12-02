@@ -1,0 +1,19 @@
+### Fix what's still wrong
+
+Gradient boosting builds a model in small corrections. It starts with the simplest guess: the average of all targets, a flat line. Then it looks at the residuals, what that guess still gets wrong, and fits a small tree to them. Add that tree's predictions (scaled down) to the guess, recompute the residuals, and fit the next tree to those.
+
+Each tree on its own is weak, often just a few splits. But because each one targets exactly what the ensemble still misses, hundreds of them add up to a very accurate model. In the playground the lower panel shows the residuals the newest tree was trained on, and its step-shaped answer.
+
+### Why "gradient"
+
+Residuals are a special case. For squared error, the residual is precisely the direction that most quickly reduces the loss: the negative gradient. Swap in another loss (log-loss for classification, absolute error for robustness) and the trees fit that loss's negative gradient instead. The recipe stays the same: it's gradient descent, where each step is a tree.
+
+### Small steps win
+
+Adding each tree at full strength fits the training data fast, noise included. Shrinking each tree's contribution with a learning rate of 0.1 or less means more trees, but a smoother and better-generalising result. Unlike a random forest, more trees can overfit here, so you stop when validation error stops improving.
+
+Try these:
+
+- Use stumps (depth 1) with learning rate 0.1 and watch the sine wave assemble itself.
+- Set learning rate 1 and depth 4 on a noisy dataset, then compare the train and test curves.
+- Turn on 50% subsampling: each tree sees half the data, and the result often generalises better.

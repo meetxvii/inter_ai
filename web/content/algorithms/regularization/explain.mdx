@@ -1,0 +1,92 @@
+<KeyIdea>
+
+Regularisation is everything we do to stop a model from memorising its training examples instead of learning the general pattern. The three most common tools: charge a penalty for large weights (**L2 / weight decay**), randomly switch off parts of the network during training (**dropout**), and stop training at the moment performance on unseen data is best (**early stopping**).
+
+</KeyIdea>
+
+### The student who memorised the answers
+
+Two students prepare for an exam using last year’s ten practice questions. One understands the topic. The other memorises the ten answers word for word. On the practice questions, the memoriser scores 100%. On the real exam, with new questions, the memoriser falls apart.
+
+Models do the same thing. A model with enough flexibility can fit its training data perfectly, including its noise and accidents, and then fail on new data. This is **overfitting**. The opposite failure, a model too simple to capture the pattern at all, is **underfitting**.
+
+<Memorise />
+
+The tell-tale sign: training error keeps going down while error on new data (the **validation** or **test** set) starts going up. Always keep some data the model never trains on, so you can see this happen.
+
+The best cure is more data: the memoriser is caught out much sooner with 10,000 practice questions than with ten. When you can’t get more data, you regularise.
+
+### Penalise big weights (L2, weight decay)
+
+An overfitted model usually reaches its wild, wiggly fit by using huge weights that pull against each other. So add a charge to the loss for every weight’s size (squared, for L2). The model can still use large weights where they truly reduce the error, but it won’t use them just to chase one noisy point.
+
+<PenaltyOnSize />
+
+The penalty’s strength (often called **λ**, lambda, or *weight decay*) is a dial between overfitting (too weak) and underfitting (too strong). It is chosen by trying a few values and checking the validation set.
+
+A close cousin, **L1** regularisation, charges for the absolute size of weights. It tends to push many weights to exactly zero, effectively switching off useless inputs: handy when you want a simpler, more readable model (this is the *lasso* in linear regression).
+
+### Dropout: random absences
+
+Dropout, introduced for neural networks around 2012, is gloriously simple: on every training step, randomly switch off a fraction of the neurons (say half). Different neurons sit out every time.
+
+<RandomAbsences />
+
+Think of a team where, every day, random members are off sick. Nobody can rely on one particular colleague, so everyone learns to be useful on their own, and important knowledge gets shared rather than held by one person. At test time everyone is present. In effect, the final network behaves like an average of many slightly different networks, which, like a random forest’s crowd of trees, is more robust than any one of them.
+
+### Early stopping: stop at the right moment
+
+Training is a journey from underfitting to overfitting. Early in training the model learns the broad pattern; later it starts memorising details and noise. So watch the validation error as you train, keep a copy of the model whenever it reaches a new best, and stop once it hasn’t improved for a while (the *patience*).
+
+<StopInTime />
+
+It costs nothing, needs no change to the model, and is used in nearly every real training run.
+
+### Other ways to regularise
+
+- **Data augmentation**: create extra training examples by flipping, cropping, rotating or recolouring images, or paraphrasing text. The model sees more variety and can’t memorise exact pixels.
+- **Smaller models**: fewer layers or neurons, fewer knobs to overfit with.
+- **Batch normalisation** and the noise of small mini-batches have a mild regularising effect too.
+- **Label smoothing**: train toward “95% cat” rather than “100% cat”, so the model doesn’t become overconfident.
+
+<Example title="Image recognition">
+
+Image classifiers are routinely trained with flips, random crops and colour changes, plus weight decay. Without augmentation, a network trained on a modest number of photos can memorise them in a few passes and generalise poorly.
+
+</Example>
+
+<Example title="Medical models with little data">
+
+A hospital may have only a few hundred labelled scans. Starting from a model pretrained on millions of general images (transfer learning), adding strong augmentation and stopping early are often the difference between a useful model and one that has memorised its few patients.
+
+</Example>
+
+<Example title="Large language models">
+
+Large language models are trained with weight decay (through AdamW). Many recent ones see so much text that each example is used only about once, so classic memorising is less of a risk, but some regularisation is still standard.
+
+</Example>
+
+### Words you’ll meet
+
+<Terms>
+<Term word="Overfitting">Learning the training data’s noise; great on training data, poor on new data.</Term>
+<Term word="Underfitting">Too simple to capture the pattern; poor everywhere.</Term>
+<Term word="Generalisation">Doing well on data the model hasn’t seen.</Term>
+<Term word="Validation set">Data held out to tune settings and detect overfitting.</Term>
+<Term word="L2 / weight decay">A penalty on the squared size of weights.</Term>
+<Term word="L1 / lasso">A penalty on the absolute size of weights; pushes many to zero.</Term>
+<Term word="Dropout">Randomly switching off neurons during training.</Term>
+<Term word="Early stopping">Stopping when validation performance stops improving.</Term>
+<Term word="Data augmentation">Making new training examples by transforming existing ones.</Term>
+</Terms>
+
+### Recap
+
+1. Flexible models can memorise training data; watch validation error to catch it.
+2. More data is the best cure; regularisation is the next best.
+3. L2 charges for big weights; L1 also switches useless ones off.
+4. Dropout trains a robust team by randomly benching members.
+5. Early stopping keeps the model from the point where validation error was lowest.
+
+The playground at the top trains a deliberately oversized network on 40 noisy points. Switch the weight penalty, dropout and early stopping on and off and compare the boundaries.

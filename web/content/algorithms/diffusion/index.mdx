@@ -1,0 +1,19 @@
+### Destroying data is easy
+
+Take any image and add a little random noise. Then a little more. After enough steps it's indistinguishable from static. That direction needs no learning at all, and there's a formula to jump straight to any noise level.
+
+### Undoing it is the model
+
+A diffusion model learns the reverse: given a noisy sample and how noisy it is, predict what the noise was, so it can be peeled off. Training is a plain regression task: noise a real example by a random amount, ask the network for the noise, penalise the error. To generate, start from pure static and apply the denoiser over and over, removing a little noise each time, until a clean sample emerges.
+
+The playground skips training by using the *perfect* denoiser for its few hundred points: at each noise level it computes exactly which training points the noisy sample most likely came from. Watch the samples drift from a cloud of noise onto the data's shape.
+
+### The perfect denoiser memorises
+
+There's a catch: with a perfect denoiser, every sample lands exactly on a training point. It reproduces its data rather than creating anything new. Real networks can't represent the perfect denoiser exactly, and that slight smoothness is what lets them generate genuinely new examples. The **smoothing** control mimics it: turn it up and samples fill in the shape between the training points.
+
+Try these:
+
+- Drag the forward slider from 0 to the end and watch the shape dissolve.
+- Run the reverse process with smoothing off, then on.
+- Compare the stochastic (DDPM) and deterministic (DDIM) samplers.
