@@ -58,7 +58,7 @@ function Entry({ e }: { e: LossEntry }) {
  */
 export function LossGuide({ guide, Lab }: { guide: LossGuideData; Lab: ComponentType | null }) {
   return (
-    <section aria-labelledby="losses-title" className="mt-20">
+    <section aria-labelledby="losses-title" className="mt-20" data-tutor-section="Loss functions & metrics">
       <h2 id="losses-title" className="section-title">
         Loss functions &amp; metrics
       </h2>
@@ -67,7 +67,7 @@ export function LossGuide({ guide, Lab }: { guide: LossGuideData; Lab: Component
       </p>
 
       {Lab && (
-        <div className="mt-6">
+        <div className="mt-6" data-tutor-region="Loss & metrics lab">
           <Lab />
           {guide.tryThis && (
             <p className="mt-3 text-sm leading-snug text-ink-soft">

@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
  */
 export function ExplainFigure({ title, tryThis, children }: { title: string; tryThis?: ReactNode; children: ReactNode }) {
   return (
-    <figure className="explain-figure instrument">
+    <figure className="explain-figure instrument" data-tutor-region={title}>
       <figcaption className="text-sm font-bold">{title}</figcaption>
       <div className="mt-3">{children}</div>
       {tryThis && (

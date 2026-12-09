@@ -10,6 +10,7 @@ import { InterviewQA } from "@/components/algorithm/InterviewQA";
 import { LossGuide } from "@/components/algorithm/LossGuide";
 import { SlugLinks } from "@/components/algorithm/SlugLinks";
 import { ReadingModes } from "@/components/explain/ReadingModes";
+import { TutorDrawer } from "@/components/tutor/TutorDrawer";
 import { explainers } from "@/content/explainers.generated";
 import { lossLabs } from "@/content/losslabs.generated";
 import { playgrounds } from "@/content/playgrounds.generated";
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: PageProps<"/algorithms/[slug]
 /**
  * The one template every algorithm uses. Order (see docs/ARCHITECTURE.md §6):
  * header → playground → [explainer · intuition · code | cheat sheet rail] → losses & metrics (lab + cards)
- * → interview Q&A → quiz link → related
+ * → interview Q&A → quiz link → related, plus the AI tutor drawer (components/tutor/)
  *
  * `params` is read inside <Suspense> (Next 16 + Partial Prefetching): the route gets one
  * URL-independent shell that navigates instantly, and each slug's content is prerendered.
@@ -83,7 +84,7 @@ async function Algorithm({ params }: Pick<PageProps<"/algorithms/[slug]">, "para
       </header>
 
       {Playground && (
-        <section aria-label="Playground" className="mt-10">
+        <section aria-label="Playground" className="mt-10" data-tutor-region="Playground" data-tutor-section="Playground">
           <Playground />
         </section>
       )}
@@ -91,7 +92,7 @@ async function Algorithm({ params }: Pick<PageProps<"/algorithms/[slug]">, "para
       <div className="reading-grid mt-16">
         <div className="min-w-0 space-y-16">
           {meta.scenes.length > 0 && (
-            <section aria-labelledby="explainer-title">
+            <section aria-labelledby="explainer-title" data-tutor-section="Explainer videos">
               <h2 id="explainer-title" className="section-title mb-5">
                 Explainer
               </h2>
@@ -99,7 +100,7 @@ async function Algorithm({ params }: Pick<PageProps<"/algorithms/[slug]">, "para
             </section>
           )}
 
-          <section aria-labelledby="intuition-title">
+          <section aria-labelledby="intuition-title" data-tutor-section="Intuition">
             <h2 id="intuition-title" className="section-title mb-5">
               Intuition
             </h2>
@@ -124,7 +125,7 @@ async function Algorithm({ params }: Pick<PageProps<"/algorithms/[slug]">, "para
           </section>
 
           {mod.codeFiles.length > 0 && (
-            <section aria-labelledby="code-title">
+            <section aria-labelledby="code-title" data-tutor-section="Code">
               <h2 id="code-title" className="section-title mb-5">
                 Code
               </h2>
@@ -133,7 +134,7 @@ async function Algorithm({ params }: Pick<PageProps<"/algorithms/[slug]">, "para
           )}
         </div>
 
-        <div className="margin-rail">
+        <div className="margin-rail" data-tutor-section="Cheat sheet">
           <CheatSheet data={meta.cheatsheet} />
         </div>
       </div>
@@ -141,7 +142,7 @@ async function Algorithm({ params }: Pick<PageProps<"/algorithms/[slug]">, "para
       {lossGuide && <LossGuide guide={lossGuide} Lab={lossLabs[slug] ?? null} />}
 
       {meta.interview.length > 0 && (
-        <section aria-labelledby="interview-title" className="mt-20">
+        <section aria-labelledby="interview-title" className="mt-20" data-tutor-section="Interview questions">
           <h2 id="interview-title" className="section-title mb-3">
             Interview questions
           </h2>
@@ -172,6 +173,8 @@ async function Algorithm({ params }: Pick<PageProps<"/algorithms/[slug]">, "para
           <SlugLinks slugs={meta.related} />
         </p>
       )}
+
+      <TutorDrawer slug={slug} title={meta.title} />
     </article>
   );
 }
