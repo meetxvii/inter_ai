@@ -32,8 +32,9 @@ import m28 from "./algorithms/regularization/meta";
 import m29 from "./algorithms/resnet/meta";
 import m30 from "./algorithms/rnn/meta";
 import m31 from "./algorithms/svm/meta";
-import m32 from "./algorithms/transformer/meta";
-import m33 from "./algorithms/weight-init/meta";
+import m32 from "./algorithms/tool-calling/meta";
+import m33 from "./algorithms/transformer/meta";
+import m34 from "./algorithms/weight-init/meta";
 
 export const modules: ModuleEntry[] = [
   {
@@ -327,6 +328,14 @@ export const modules: ModuleEntry[] = [
   {
     meta: m32,
     codeFiles: ["scratch.py","library.py"],
+    loadContent: () => import("./algorithms/tool-calling/index.mdx"),
+    hasPlayground: true,
+    hasQuiz: true,
+    hasLosses: true,
+  },
+  {
+    meta: m33,
+    codeFiles: ["scratch.py","library.py"],
     loadContent: () => import("./algorithms/transformer/index.mdx"),
     loadExplain: () => import("./algorithms/transformer/explain.mdx"),
     hasPlayground: true,
@@ -334,7 +343,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m33,
+    meta: m34,
     codeFiles: ["scratch.py","library.py"],
     loadContent: () => import("./algorithms/weight-init/index.mdx"),
     loadExplain: () => import("./algorithms/weight-init/explain.mdx"),

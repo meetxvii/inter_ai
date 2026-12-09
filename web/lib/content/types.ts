@@ -12,6 +12,7 @@ export const FAMILIES = {
   "nn-fundamentals": { label: "Neural Net Fundamentals", order: 2 },
   "deep-architectures": { label: "Deep Architectures", order: 3 },
   "generative-rl-search": { label: "Generative · RL · Search", order: 4 },
+  "llms-agents": { label: "LLMs & Agents", order: 5 },
 } as const;
 
 export type Family = keyof typeof FAMILIES;

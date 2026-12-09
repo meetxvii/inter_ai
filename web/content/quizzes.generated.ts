@@ -33,8 +33,9 @@ import q28 from "./algorithms/regularization/quiz";
 import q29 from "./algorithms/resnet/quiz";
 import q30 from "./algorithms/rnn/quiz";
 import q31 from "./algorithms/svm/quiz";
-import q32 from "./algorithms/transformer/quiz";
-import q33 from "./algorithms/weight-init/quiz";
+import q32 from "./algorithms/tool-calling/quiz";
+import q33 from "./algorithms/transformer/quiz";
+import q34 from "./algorithms/weight-init/quiz";
 
 export const quizzes: Record<string, QuizQuestion[]> = {
   "a-star": q0,
@@ -69,6 +70,7 @@ export const quizzes: Record<string, QuizQuestion[]> = {
   "resnet": q29,
   "rnn": q30,
   "svm": q31,
-  "transformer": q32,
-  "weight-init": q33,
+  "tool-calling": q32,
+  "transformer": q33,
+  "weight-init": q34,
 };

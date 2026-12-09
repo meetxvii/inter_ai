@@ -1,0 +1,218 @@
+[
+  {
+    "title": "Happy path: one tool call",
+    "note": "Scripted example (hand-written in the recorder's format, not a model recording). The model needs a fact it cannot know, asks for one tool, reads the result and answers.",
+    "tools": {
+      "get_weather": "Current weather for a city. Supported cities: Paris, Tokyo, Cairo, Lima.",
+      "get_time": "Current local time (24 h) for a city. Supported cities: Paris, Tokyo, Cairo, Lima.",
+      "calculate": "Evaluate an arithmetic expression using + - * / ( ) and decimals. Use it for any maths instead of guessing."
+    },
+    "events": [
+      {
+        "type": "user",
+        "text": "What's the weather in Paris right now?"
+      },
+      {
+        "type": "llm_call",
+        "model": "scripted-example",
+        "inputTokens": 142,
+        "outputTokens": 18,
+        "latencyMs": 610,
+        "calls": [
+          {
+            "id": "c1",
+            "name": "get_weather",
+            "args": {
+              "city": "Paris"
+            }
+          }
+        ]
+      },
+      {
+        "type": "tool_result",
+        "callId": "c1",
+        "name": "get_weather",
+        "ok": true,
+        "output": "18°C, light rain",
+        "latencyMs": 4
+      },
+      {
+        "type": "llm_call",
+        "model": "scripted-example",
+        "inputTokens": 176,
+        "outputTokens": 22,
+        "latencyMs": 430,
+        "text": "It's 18°C with light rain in Paris right now."
+      },
+      {
+        "type": "final",
+        "text": "It's 18°C with light rain in Paris right now."
+      }
+    ]
+  },
+  {
+    "title": "Parallel calls, then a calculation",
+    "note": "Scripted example (hand-written in the recorder's format, not a model recording). Two independent lookups go out in the same turn; the average needs a third call that depends on both results.",
+    "tools": {
+      "get_weather": "Current weather for a city. Supported cities: Paris, Tokyo, Cairo, Lima.",
+      "get_time": "Current local time (24 h) for a city. Supported cities: Paris, Tokyo, Cairo, Lima.",
+      "calculate": "Evaluate an arithmetic expression using + - * / ( ) and decimals. Use it for any maths instead of guessing."
+    },
+    "events": [
+      {
+        "type": "user",
+        "text": "Compare the weather in Tokyo and Cairo, and give me the average of the two temperatures."
+      },
+      {
+        "type": "llm_call",
+        "model": "scripted-example",
+        "inputTokens": 150,
+        "outputTokens": 36,
+        "latencyMs": 720,
+        "calls": [
+          {
+            "id": "c1",
+            "name": "get_weather",
+            "args": {
+              "city": "Tokyo"
+            }
+          },
+          {
+            "id": "c2",
+            "name": "get_weather",
+            "args": {
+              "city": "Cairo"
+            }
+          }
+        ]
+      },
+      {
+        "type": "tool_result",
+        "callId": "c1",
+        "name": "get_weather",
+        "ok": true,
+        "output": "24°C, clear",
+        "latencyMs": 5
+      },
+      {
+        "type": "tool_result",
+        "callId": "c2",
+        "name": "get_weather",
+        "ok": true,
+        "output": "33°C, sunny",
+        "latencyMs": 5
+      },
+      {
+        "type": "llm_call",
+        "model": "scripted-example",
+        "inputTokens": 236,
+        "outputTokens": 20,
+        "latencyMs": 540,
+        "calls": [
+          {
+            "id": "c3",
+            "name": "calculate",
+            "args": {
+              "expression": "(24 + 33) / 2"
+            }
+          }
+        ]
+      },
+      {
+        "type": "tool_result",
+        "callId": "c3",
+        "name": "calculate",
+        "ok": true,
+        "output": "28.5",
+        "latencyMs": 2
+      },
+      {
+        "type": "llm_call",
+        "model": "scripted-example",
+        "inputTokens": 274,
+        "outputTokens": 40,
+        "latencyMs": 690,
+        "text": "Tokyo is 24°C and clear; Cairo is 33°C and sunny. The average is 28.5°C."
+      },
+      {
+        "type": "final",
+        "text": "Tokyo is 24°C and clear; Cairo is 33°C and sunny. The average is 28.5°C."
+      }
+    ]
+  },
+  {
+    "title": "Tool error, then recovery",
+    "note": "Scripted example (hand-written in the recorder's format, not a model recording). The first call fails because of a misspelt city. The error text goes back to the model, which fixes the argument and retries.",
+    "tools": {
+      "get_weather": "Current weather for a city. Supported cities: Paris, Tokyo, Cairo, Lima.",
+      "get_time": "Current local time (24 h) for a city. Supported cities: Paris, Tokyo, Cairo, Lima.",
+      "calculate": "Evaluate an arithmetic expression using + - * / ( ) and decimals. Use it for any maths instead of guessing."
+    },
+    "events": [
+      {
+        "type": "user",
+        "text": "What time is it in Tokio?"
+      },
+      {
+        "type": "llm_call",
+        "model": "scripted-example",
+        "inputTokens": 140,
+        "outputTokens": 16,
+        "latencyMs": 580,
+        "calls": [
+          {
+            "id": "c1",
+            "name": "get_time",
+            "args": {
+              "city": "Tokio"
+            }
+          }
+        ]
+      },
+      {
+        "type": "tool_result",
+        "callId": "c1",
+        "name": "get_time",
+        "ok": false,
+        "output": "Unknown city 'Tokio'. Supported: Paris, Tokyo, Cairo, Lima.",
+        "latencyMs": 3
+      },
+      {
+        "type": "llm_call",
+        "model": "scripted-example",
+        "inputTokens": 196,
+        "outputTokens": 16,
+        "latencyMs": 500,
+        "calls": [
+          {
+            "id": "c2",
+            "name": "get_time",
+            "args": {
+              "city": "Tokyo"
+            }
+          }
+        ]
+      },
+      {
+        "type": "tool_result",
+        "callId": "c2",
+        "name": "get_time",
+        "ok": true,
+        "output": "21:00",
+        "latencyMs": 3
+      },
+      {
+        "type": "llm_call",
+        "model": "scripted-example",
+        "inputTokens": 230,
+        "outputTokens": 18,
+        "latencyMs": 420,
+        "text": "It's 21:00 in Tokyo."
+      },
+      {
+        "type": "final",
+        "text": "It's 21:00 in Tokyo."
+      }
+    ]
+  }
+]

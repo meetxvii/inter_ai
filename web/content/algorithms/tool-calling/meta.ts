@@ -1,0 +1,55 @@
+import { defineAlgorithm } from "@/lib/content/types";
+
+export default defineAlgorithm({
+  slug: "tool-calling",
+  title: "Tool Calling",
+  family: "llms-agents",
+  summary: "The model never runs anything: it returns a structured request, your code executes it, and the result goes back as a message for the next turn.",
+  tags: ["llm", "agents", "function-calling", "gemini", "json-schema"],
+  prereqs: ["transformer", "embeddings"],
+  related: ["rag", "react-agent-loop", "agent-harness"],
+  task: "concept",
+  compute: "trace",
+  status: "rough",
+  scenes: [
+    { id: "ToolCallLoop", title: "The loop: prompt, tool request, result, answer" },
+    { id: "ParallelCalls", title: "Parallel calls and why dependent calls must wait" },
+    { id: "ErrorRecovery", title: "A tool error returned as text, and the retry" },
+  ],
+  cheatsheet: {
+    time: { train: "None: tool use is prompting plus (optionally) fine-tuning on call formats", predict: "$T$ model turns + tool latency; parallel calls cost one turn, not $n$" },
+    space: "Context grows every turn: schemas + history + every tool result are re-sent",
+    equations: [
+      "Turn $t$ input $= \\text{system} + \\text{schemas} + \\sum_{i<t} (\\text{call}_i + \\text{result}_i)$",
+      "Cost $\\approx \\sum_t \\text{tokens}(\\text{input}_t)$, which grows roughly quadratically with turns",
+    ],
+    hyperparams: [
+      { name: "Tool description", effect: "The main lever for correct selection; also a per-turn token cost." },
+      { name: "Argument schema", effect: "Types, enums and required fields cut malformed arguments." },
+      { name: "Turn cap", effect: "Bounds cost and runaway retry loops." },
+      { name: "Tool-choice mode", effect: "Auto, force a tool, or forbid tools. Forcing guarantees a call, not a good one." },
+      { name: "Parallel calls", effect: "Fewer turns when calls are independent; needs thread-safe tools." },
+    ],
+    assumptions: ["Tool results are text the model can read", "Descriptions are accurate and non-overlapping", "Tools are safe to run with model-chosen arguments"],
+    failureModes: [
+      "Wrong tool: overlapping descriptions",
+      "Hallucinated or malformed arguments",
+      "Retry loops after vague error messages",
+      "Prompt injection through tool results",
+      "Context bloat from large tool outputs",
+    ],
+    useWhen: ["The answer needs fresh or private data", "The action has side effects the model must trigger", "Exact computation beats guessing (maths, dates, SQL)"],
+    avoidWhen: ["The model already knows the answer reliably", "A fixed pipeline would do (no decision needed)", "The tool is unsafe to run on unvalidated arguments"],
+  },
+  interview: [
+    { level: "basic", q: "Does the model execute the tool?", a: "No. It returns a structured call (name plus JSON arguments). **Your code** validates and runs it, then sends the result back as a message. The model only ever produces text or call requests." },
+    { level: "basic", q: "Why does a tool need a good description?", a: "The description and schema are the only things the model reads when choosing a tool. They work like a prompt: say what it does, what inputs it takes, its limits, and when **not** to use it." },
+    { level: "basic", q: "What happens when a tool raises an error?", a: "Catch it and return the error as a tool result (text). The model can then fix the argument, try another tool or tell the user. Crashing the loop throws away that recovery chance." },
+    { level: "intermediate", q: "When can the model call tools in parallel, and when not?", a: "When calls are independent, the model can emit several in one turn, saving round trips. If a call needs another's output (the average needs both temperatures), it must wait for the next turn." },
+    { level: "intermediate", q: "How do you stop a runaway tool loop?", a: "A hard turn cap, a budget on tokens or cost, detection of repeated identical calls, and a final forced answer when the cap is hit. Log the trace so you can see why it looped." },
+    { level: "intermediate", q: "Why do agents get expensive as they run longer?", a: "Every turn re-sends schemas, history and all earlier tool results. Input tokens per turn grow with each step, so total cost grows roughly quadratically. Prompt caching and trimming old results help." },
+    { level: "advanced", q: "What is prompt injection through a tool result, and how do you reduce it?", a: "A fetched page or file can contain instructions the model may follow. Treat tool output as untrusted data: least-privilege tools, confirmation for side effects, no secrets in context, and separate read tools from write tools." },
+    { level: "advanced", q: "How would you make tool calls safe to retry?", a: "Make side-effecting tools **idempotent**: take a client-generated request id, so a repeat returns the earlier result. Reads are naturally safe to retry; payments and emails are not unless you add this." },
+    { level: "advanced", q: "How do you evaluate a tool set?", a: "Build a labelled request set and measure tool-selection accuracy, wrong-tool rate, missed calls, argument validity, steps and tokens per task. Re-run it whenever you change a description or add a tool." },
+  ],
+});

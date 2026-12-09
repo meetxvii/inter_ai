@@ -1,0 +1,41 @@
+A language model produces text. It cannot check the weather, query a database or send an email. **Tool calling** is the contract that lets it ask for those things anyway.
+
+You describe each tool to the model: a name, a plain-language description and a JSON schema for the arguments. On every turn the model either answers in text or returns a **call**: a tool name plus arguments. It never runs anything. Your code validates the call, runs the function, and appends the result to the conversation. Then the model goes again.
+
+## The loop
+
+1. Send the conversation and the tool schemas.
+2. If the reply is text, you are done.
+3. If the reply contains calls, run them and append each result as a message.
+4. Go to step 1, up to a turn cap.
+
+That loop is the whole mechanism. Agent frameworks add structure around it, but this is what runs underneath.
+
+## What decides whether it works
+
+- **The description is the prompt.** The model only sees the name, description and schema. Say what the tool does, what it accepts, where it stops, and when *not* to use it. The loss lab shows how much word coverage alone moves selection.
+- **Errors are results.** Catch exceptions and return a clear message. A good error lets the model fix its own argument; a vague one makes it loop.
+- **Independent calls go together.** Two lookups can share a turn. A call that needs another's output must wait.
+- **Context grows.** Every turn re-sends schemas, history and every earlier result. Cost per turn rises with each step.
+
+## Cost
+
+$$
+\text{input}_t = \text{system} + \text{schemas} + \sum_{i<t}\left(\text{call}_i + \text{result}_i\right)
+$$
+
+Total spend is the sum over turns, so long loops with large tool outputs get expensive fast. Trim results, cache the stable prefix, and cap the turns.
+
+## What breaks
+
+- Overlapping descriptions send requests to the wrong tool.
+- Models invent arguments (a city that is not supported, a field that does not exist). Validate against the schema before running.
+- Tool results are untrusted input. A web page can contain instructions. Gate anything with side effects.
+- Retries of side-effecting tools need **idempotency**, or a timeout charges the card twice.
+
+## Build it
+
+1. Define `get_weather` and `calculate` as plain Python functions. Run the loop by hand with the scripted model in `code/scratch.py`.
+2. Add a third tool whose description overlaps `get_weather`. Measure which requests now go to the wrong one.
+3. Make `get_weather` fail for a misspelt city. Return the error text and check the model recovers within your turn cap.
+4. Swap the scripted model for Gemini (`code/library.py`) and compare the trace with the recorded ones above.

@@ -33,8 +33,9 @@ import l28 from "./algorithms/regularization/losses";
 import l29 from "./algorithms/resnet/losses";
 import l30 from "./algorithms/rnn/losses";
 import l31 from "./algorithms/svm/losses";
-import l32 from "./algorithms/transformer/losses";
-import l33 from "./algorithms/weight-init/losses";
+import l32 from "./algorithms/tool-calling/losses";
+import l33 from "./algorithms/transformer/losses";
+import l34 from "./algorithms/weight-init/losses";
 
 export const losses: Record<string, LossGuide> = {
   "a-star": l0,
@@ -69,6 +70,7 @@ export const losses: Record<string, LossGuide> = {
   "resnet": l29,
   "rnn": l30,
   "svm": l31,
-  "transformer": l32,
-  "weight-init": l33,
+  "tool-calling": l32,
+  "transformer": l33,
+  "weight-init": l34,
 };

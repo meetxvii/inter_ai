@@ -49,4 +49,20 @@ export const roadmap: RoadmapEntry[] = [
   { slug: "a-star", title: "A* Search", family: "generative-rl-search" },
   { slug: "minimax-alpha-beta", title: "Minimax & Alpha-Beta", family: "generative-rl-search" },
   { slug: "mcts", title: "Monte Carlo Tree Search", family: "generative-rl-search" },
+
+  // LLMs & Agents
+  { slug: "tokenization", title: "Tokenization (BPE)", family: "llms-agents" },
+  { slug: "llm-decoding", title: "LLM Decoding & Sampling", family: "llms-agents" },
+  { slug: "llm-inference", title: "LLM Inference: KV Cache & Context", family: "llms-agents" },
+  { slug: "llm-training-alignment", title: "Training & Alignment (SFT, RLHF, DPO, LoRA)", family: "llms-agents" },
+  { slug: "prompting-structured-output", title: "Prompting & Structured Output", family: "llms-agents" },
+  { slug: "tool-calling", title: "Tool Calling", family: "llms-agents" },
+  { slug: "rag", title: "Retrieval-Augmented Generation", family: "llms-agents" },
+  { slug: "react-agent-loop", title: "ReAct & the Agent Loop", family: "llms-agents" },
+  { slug: "langchain-langgraph", title: "LangChain & LangGraph", family: "llms-agents" },
+  { slug: "google-adk", title: "Google ADK", family: "llms-agents" },
+  { slug: "agent-memory-mem0", title: "Agent Memory (mem0)", family: "llms-agents" },
+  { slug: "agent-harness", title: "Building an Agent Harness", family: "llms-agents" },
+  { slug: "multi-agent-orchestration", title: "Multi-Agent Orchestration", family: "llms-agents" },
+  { slug: "agent-evals-guardrails", title: "Agent Evals & Guardrails", family: "llms-agents" },
 ];

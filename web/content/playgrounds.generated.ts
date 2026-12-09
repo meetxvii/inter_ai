@@ -33,8 +33,9 @@ import p28 from "./algorithms/regularization/playground";
 import p29 from "./algorithms/resnet/playground";
 import p30 from "./algorithms/rnn/playground";
 import p31 from "./algorithms/svm/playground";
-import p32 from "./algorithms/transformer/playground";
-import p33 from "./algorithms/weight-init/playground";
+import p32 from "./algorithms/tool-calling/playground";
+import p33 from "./algorithms/transformer/playground";
+import p34 from "./algorithms/weight-init/playground";
 
 export const playgrounds: Record<string, ComponentType> = {
   "a-star": p0,
@@ -69,6 +70,7 @@ export const playgrounds: Record<string, ComponentType> = {
   "resnet": p29,
   "rnn": p30,
   "svm": p31,
-  "transformer": p32,
-  "weight-init": p33,
+  "tool-calling": p32,
+  "transformer": p33,
+  "weight-init": p34,
 };
