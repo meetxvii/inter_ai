@@ -16,28 +16,29 @@ import q11 from "./algorithms/k-means/quiz";
 import q12 from "./algorithms/knn/quiz";
 import q13 from "./algorithms/linear-regression/quiz";
 import q14 from "./algorithms/llm-decoding/quiz";
-import q15 from "./algorithms/logistic-regression/quiz";
-import q16 from "./algorithms/loss-functions/quiz";
-import q17 from "./algorithms/lstm-gru/quiz";
-import q18 from "./algorithms/mcts/quiz";
-import q19 from "./algorithms/mdp-value-iteration/quiz";
-import q20 from "./algorithms/minimax-alpha-beta/quiz";
-import q21 from "./algorithms/mlp-backprop/quiz";
-import q22 from "./algorithms/naive-bayes/quiz";
-import q23 from "./algorithms/optimizers/quiz";
-import q24 from "./algorithms/pca/quiz";
-import q25 from "./algorithms/perceptron/quiz";
-import q26 from "./algorithms/policy-gradient/quiz";
-import q27 from "./algorithms/q-learning/quiz";
-import q28 from "./algorithms/random-forest/quiz";
-import q29 from "./algorithms/regularization/quiz";
-import q30 from "./algorithms/resnet/quiz";
-import q31 from "./algorithms/rnn/quiz";
-import q32 from "./algorithms/svm/quiz";
-import q33 from "./algorithms/tokenization/quiz";
-import q34 from "./algorithms/tool-calling/quiz";
-import q35 from "./algorithms/transformer/quiz";
-import q36 from "./algorithms/weight-init/quiz";
+import q15 from "./algorithms/llm-inference/quiz";
+import q16 from "./algorithms/logistic-regression/quiz";
+import q17 from "./algorithms/loss-functions/quiz";
+import q18 from "./algorithms/lstm-gru/quiz";
+import q19 from "./algorithms/mcts/quiz";
+import q20 from "./algorithms/mdp-value-iteration/quiz";
+import q21 from "./algorithms/minimax-alpha-beta/quiz";
+import q22 from "./algorithms/mlp-backprop/quiz";
+import q23 from "./algorithms/naive-bayes/quiz";
+import q24 from "./algorithms/optimizers/quiz";
+import q25 from "./algorithms/pca/quiz";
+import q26 from "./algorithms/perceptron/quiz";
+import q27 from "./algorithms/policy-gradient/quiz";
+import q28 from "./algorithms/q-learning/quiz";
+import q29 from "./algorithms/random-forest/quiz";
+import q30 from "./algorithms/regularization/quiz";
+import q31 from "./algorithms/resnet/quiz";
+import q32 from "./algorithms/rnn/quiz";
+import q33 from "./algorithms/svm/quiz";
+import q34 from "./algorithms/tokenization/quiz";
+import q35 from "./algorithms/tool-calling/quiz";
+import q36 from "./algorithms/transformer/quiz";
+import q37 from "./algorithms/weight-init/quiz";
 
 export const quizzes: Record<string, QuizQuestion[]> = {
   "a-star": q0,
@@ -55,26 +56,27 @@ export const quizzes: Record<string, QuizQuestion[]> = {
   "knn": q12,
   "linear-regression": q13,
   "llm-decoding": q14,
-  "logistic-regression": q15,
-  "loss-functions": q16,
-  "lstm-gru": q17,
-  "mcts": q18,
-  "mdp-value-iteration": q19,
-  "minimax-alpha-beta": q20,
-  "mlp-backprop": q21,
-  "naive-bayes": q22,
-  "optimizers": q23,
-  "pca": q24,
-  "perceptron": q25,
-  "policy-gradient": q26,
-  "q-learning": q27,
-  "random-forest": q28,
-  "regularization": q29,
-  "resnet": q30,
-  "rnn": q31,
-  "svm": q32,
-  "tokenization": q33,
-  "tool-calling": q34,
-  "transformer": q35,
-  "weight-init": q36,
+  "llm-inference": q15,
+  "logistic-regression": q16,
+  "loss-functions": q17,
+  "lstm-gru": q18,
+  "mcts": q19,
+  "mdp-value-iteration": q20,
+  "minimax-alpha-beta": q21,
+  "mlp-backprop": q22,
+  "naive-bayes": q23,
+  "optimizers": q24,
+  "pca": q25,
+  "perceptron": q26,
+  "policy-gradient": q27,
+  "q-learning": q28,
+  "random-forest": q29,
+  "regularization": q30,
+  "resnet": q31,
+  "rnn": q32,
+  "svm": q33,
+  "tokenization": q34,
+  "tool-calling": q35,
+  "transformer": q36,
+  "weight-init": q37,
 };

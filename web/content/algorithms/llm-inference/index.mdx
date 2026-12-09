@@ -1,0 +1,39 @@
+A language model writes one token at a time. Each new token needs attention over **every earlier token**. Done naively, that means recomputing the keys and values of the whole context at every step.
+
+## The KV cache
+
+In attention, each token produces a query, a key and a value. Earlier tokens' keys and values never change, because attention is causal. So store them: the **KV cache**.
+
+- **Prefill.** Read the whole prompt in one parallel pass and fill the cache. Compute-bound.
+- **Decode.** For each new token, compute one query, key and value, append the key and value, and attend over the cache. Memory-bandwidth-bound.
+
+Without the cache, generating $G$ tokens after a prompt of $P$ computes about $GP + G^2/2$ positions. With it, $P + G - 1$.
+
+## What it costs
+
+$$
+\text{KV bytes per token} = 2 \cdot L \cdot H_{kv} \cdot d \cdot b
+$$
+
+Keys and values (2), layers $L$, KV heads $H_{kv}$, head size $d$, bytes per value $b$. A 7B-class model with full multi-head attention in fp16 needs about 0.5 MiB per token: 4 GiB for one 8k-token request. The cache, not the compute, usually decides how many requests a GPU serves.
+
+## The levers
+
+- **Fewer KV heads** (grouped-query attention): share keys and values across query heads.
+- **Smaller values**: store the cache in int8 or lower.
+- **Prefix caching**: reuse the cache for an identical system prompt or document across requests.
+- **Paging**: store the cache in blocks so memory is not wasted on fragmentation.
+- **Shorter context**: trim or summarise history before it is sent.
+
+## What breaks
+
+- **Cache exhaustion.** More concurrent long requests than memory allows means queueing or eviction.
+- **Slow first token.** Long prompts make prefill slow; a prefix-cache miss pays it again.
+- **Exact-match prefixes.** One changed token near the start invalidates everything after it. Put the stable part first, and variable content last.
+- **Price follows tokens.** Agents that re-send a growing history pay for it each turn, unless the prefix is cached.
+
+## Build it
+
+1. Run `code/scratch.py`: count positions computed with and without a cache, and check the closed forms.
+2. Compute KV bytes per token for your model's config, then the longest context that fits in your GPU's free memory.
+3. Reorder a prompt so the stable instructions come first, and measure the prefix-cache hit rate.

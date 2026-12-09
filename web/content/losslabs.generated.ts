@@ -16,28 +16,29 @@ import ll11 from "./algorithms/k-means/losslab";
 import ll12 from "./algorithms/knn/losslab";
 import ll13 from "./algorithms/linear-regression/losslab";
 import ll14 from "./algorithms/llm-decoding/losslab";
-import ll15 from "./algorithms/logistic-regression/losslab";
-import ll16 from "./algorithms/loss-functions/losslab";
-import ll17 from "./algorithms/lstm-gru/losslab";
-import ll18 from "./algorithms/mcts/losslab";
-import ll19 from "./algorithms/mdp-value-iteration/losslab";
-import ll20 from "./algorithms/minimax-alpha-beta/losslab";
-import ll21 from "./algorithms/mlp-backprop/losslab";
-import ll22 from "./algorithms/naive-bayes/losslab";
-import ll23 from "./algorithms/optimizers/losslab";
-import ll24 from "./algorithms/pca/losslab";
-import ll25 from "./algorithms/perceptron/losslab";
-import ll26 from "./algorithms/policy-gradient/losslab";
-import ll27 from "./algorithms/q-learning/losslab";
-import ll28 from "./algorithms/random-forest/losslab";
-import ll29 from "./algorithms/regularization/losslab";
-import ll30 from "./algorithms/resnet/losslab";
-import ll31 from "./algorithms/rnn/losslab";
-import ll32 from "./algorithms/svm/losslab";
-import ll33 from "./algorithms/tokenization/losslab";
-import ll34 from "./algorithms/tool-calling/losslab";
-import ll35 from "./algorithms/transformer/losslab";
-import ll36 from "./algorithms/weight-init/losslab";
+import ll15 from "./algorithms/llm-inference/losslab";
+import ll16 from "./algorithms/logistic-regression/losslab";
+import ll17 from "./algorithms/loss-functions/losslab";
+import ll18 from "./algorithms/lstm-gru/losslab";
+import ll19 from "./algorithms/mcts/losslab";
+import ll20 from "./algorithms/mdp-value-iteration/losslab";
+import ll21 from "./algorithms/minimax-alpha-beta/losslab";
+import ll22 from "./algorithms/mlp-backprop/losslab";
+import ll23 from "./algorithms/naive-bayes/losslab";
+import ll24 from "./algorithms/optimizers/losslab";
+import ll25 from "./algorithms/pca/losslab";
+import ll26 from "./algorithms/perceptron/losslab";
+import ll27 from "./algorithms/policy-gradient/losslab";
+import ll28 from "./algorithms/q-learning/losslab";
+import ll29 from "./algorithms/random-forest/losslab";
+import ll30 from "./algorithms/regularization/losslab";
+import ll31 from "./algorithms/resnet/losslab";
+import ll32 from "./algorithms/rnn/losslab";
+import ll33 from "./algorithms/svm/losslab";
+import ll34 from "./algorithms/tokenization/losslab";
+import ll35 from "./algorithms/tool-calling/losslab";
+import ll36 from "./algorithms/transformer/losslab";
+import ll37 from "./algorithms/weight-init/losslab";
 
 export const lossLabs: Record<string, ComponentType> = {
   "a-star": ll0,
@@ -55,26 +56,27 @@ export const lossLabs: Record<string, ComponentType> = {
   "knn": ll12,
   "linear-regression": ll13,
   "llm-decoding": ll14,
-  "logistic-regression": ll15,
-  "loss-functions": ll16,
-  "lstm-gru": ll17,
-  "mcts": ll18,
-  "mdp-value-iteration": ll19,
-  "minimax-alpha-beta": ll20,
-  "mlp-backprop": ll21,
-  "naive-bayes": ll22,
-  "optimizers": ll23,
-  "pca": ll24,
-  "perceptron": ll25,
-  "policy-gradient": ll26,
-  "q-learning": ll27,
-  "random-forest": ll28,
-  "regularization": ll29,
-  "resnet": ll30,
-  "rnn": ll31,
-  "svm": ll32,
-  "tokenization": ll33,
-  "tool-calling": ll34,
-  "transformer": ll35,
-  "weight-init": ll36,
+  "llm-inference": ll15,
+  "logistic-regression": ll16,
+  "loss-functions": ll17,
+  "lstm-gru": ll18,
+  "mcts": ll19,
+  "mdp-value-iteration": ll20,
+  "minimax-alpha-beta": ll21,
+  "mlp-backprop": ll22,
+  "naive-bayes": ll23,
+  "optimizers": ll24,
+  "pca": ll25,
+  "perceptron": ll26,
+  "policy-gradient": ll27,
+  "q-learning": ll28,
+  "random-forest": ll29,
+  "regularization": ll30,
+  "resnet": ll31,
+  "rnn": ll32,
+  "svm": ll33,
+  "tokenization": ll34,
+  "tool-calling": ll35,
+  "transformer": ll36,
+  "weight-init": ll37,
 };

@@ -15,26 +15,26 @@ import { FixTheLeftovers as e10_FixTheLeftovers, StepSizeRace as e10_StepSizeRac
 import { ShopTerritories as e11_ShopTerritories, TwoMoves as e11_TwoMoves, UnluckyStart as e11_UnluckyStart, HowManyGroups as e11_HowManyGroups, WhatItMisses as e11_WhatItMisses } from "./algorithms/k-means/explain";
 import { AskTheNeighbours as e12_AskTheNeighbours, HowManyToAsk as e12_HowManyToAsk, UnitsMatter as e12_UnitsMatter, LostInSpace as e12_LostInSpace } from "./algorithms/knn/explain";
 import { FitByHand as e13_FitByHand, DownTheBowl as e13_DownTheBowl, OutlierTug as e13_OutlierTug, BendTheLine as e13_BendTheLine } from "./algorithms/linear-regression/explain";
-import { PassCurve as e15_PassCurve, SurpriseScore as e15_SurpriseScore, SpamThreshold as e15_SpamThreshold, CurvedBoundary as e15_CurvedBoundary } from "./algorithms/logistic-regression/explain";
-import { OneNumberForEveryone as e16_OneNumberForEveryone, HowHardToPunish as e16_HowHardToPunish, ConfidentlyRight as e16_ConfidentlyRight } from "./algorithms/loss-functions/explain";
-import { GateControls as e17_GateControls, HoldThatThought as e17_HoldThatThought } from "./algorithms/lstm-gru/explain";
-import { RandomPlayouts as e18_RandomPlayouts, TreeSearchGrows as e18_TreeSearchGrows } from "./algorithms/mcts/explain";
-import { ValuesSpreadOut as e19_ValuesSpreadOut, WhatChangesThePlan as e19_WhatChangesThePlan, LaterIsWorthLess as e19_LaterIsWorthLess } from "./algorithms/mdp-value-iteration/explain";
-import { PlayPerfectOpponent as e20_PlayPerfectOpponent, HowMuchPruningSaves as e20_HowMuchPruningSaves } from "./algorithms/minimax-alpha-beta/explain";
-import { XorFromLayers as e21_XorFromLayers, MoreNeuronsMoreBends as e21_MoreNeuronsMoreBends, BlameGame as e21_BlameGame } from "./algorithms/mlp-backprop/explain";
-import { WordEvidence as e22_WordEvidence, BaseRates as e22_BaseRates, BellCurves as e22_BellCurves } from "./algorithms/naive-bayes/explain";
-import { ZigZag as e23_ZigZag, Race as e23_Race } from "./algorithms/optimizers/explain";
-import { BestDirection as e24_BestDirection, ScaleFirst as e24_ScaleFirst, HowManyComponents as e24_HowManyComponents } from "./algorithms/pca/explain";
-import { BeachNeuron as e25_BeachNeuron, LearnFromMistakes as e25_LearnFromMistakes, XorWall as e25_XorWall } from "./algorithms/perceptron/explain";
-import { DoMoreOfWhatWorked as e26_DoMoreOfWhatWorked, PolicyInTheGrid as e26_PolicyInTheGrid } from "./algorithms/policy-gradient/explain";
-import { CliffLearner as e27_CliffLearner, ExploreOrExploit as e27_ExploreOrExploit } from "./algorithms/q-learning/explain";
-import { CrowdGuess as e28_CrowdGuess, ForestVote as e28_ForestVote, BootstrapBag as e28_BootstrapBag } from "./algorithms/random-forest/explain";
-import { Memorise as e29_Memorise, PenaltyOnSize as e29_PenaltyOnSize, RandomAbsences as e29_RandomAbsences, StopInTime as e29_StopInTime } from "./algorithms/regularization/explain";
-import { EditNotRewrite as e30_EditNotRewrite, ExpressLane as e30_ExpressLane, TrainingRace as e30_TrainingRace } from "./algorithms/resnet/explain";
-import { ReadingOneWordAtATime as e31_ReadingOneWordAtATime, HowLongItRemembers as e31_HowLongItRemembers } from "./algorithms/rnn/explain";
-import { WidestRoad as e32_WidestRoad, OnlyTheEdges as e32_OnlyTheEdges, StrictOrForgiving as e32_StrictOrForgiving, LiftToSeparate as e32_LiftToSeparate, BendyBoundary as e32_BendyBoundary } from "./algorithms/svm/explain";
-import { ArchitectureMap as e35_ArchitectureMap, WordOrder as e35_WordOrder, NextWordGame as e35_NextWordGame } from "./algorithms/transformer/explain";
-import { FiftyMultiplications as e36_FiftyMultiplications, SignalThroughLayers as e36_SignalThroughLayers, IdenticalTwins as e36_IdenticalTwins } from "./algorithms/weight-init/explain";
+import { PassCurve as e16_PassCurve, SurpriseScore as e16_SurpriseScore, SpamThreshold as e16_SpamThreshold, CurvedBoundary as e16_CurvedBoundary } from "./algorithms/logistic-regression/explain";
+import { OneNumberForEveryone as e17_OneNumberForEveryone, HowHardToPunish as e17_HowHardToPunish, ConfidentlyRight as e17_ConfidentlyRight } from "./algorithms/loss-functions/explain";
+import { GateControls as e18_GateControls, HoldThatThought as e18_HoldThatThought } from "./algorithms/lstm-gru/explain";
+import { RandomPlayouts as e19_RandomPlayouts, TreeSearchGrows as e19_TreeSearchGrows } from "./algorithms/mcts/explain";
+import { ValuesSpreadOut as e20_ValuesSpreadOut, WhatChangesThePlan as e20_WhatChangesThePlan, LaterIsWorthLess as e20_LaterIsWorthLess } from "./algorithms/mdp-value-iteration/explain";
+import { PlayPerfectOpponent as e21_PlayPerfectOpponent, HowMuchPruningSaves as e21_HowMuchPruningSaves } from "./algorithms/minimax-alpha-beta/explain";
+import { XorFromLayers as e22_XorFromLayers, MoreNeuronsMoreBends as e22_MoreNeuronsMoreBends, BlameGame as e22_BlameGame } from "./algorithms/mlp-backprop/explain";
+import { WordEvidence as e23_WordEvidence, BaseRates as e23_BaseRates, BellCurves as e23_BellCurves } from "./algorithms/naive-bayes/explain";
+import { ZigZag as e24_ZigZag, Race as e24_Race } from "./algorithms/optimizers/explain";
+import { BestDirection as e25_BestDirection, ScaleFirst as e25_ScaleFirst, HowManyComponents as e25_HowManyComponents } from "./algorithms/pca/explain";
+import { BeachNeuron as e26_BeachNeuron, LearnFromMistakes as e26_LearnFromMistakes, XorWall as e26_XorWall } from "./algorithms/perceptron/explain";
+import { DoMoreOfWhatWorked as e27_DoMoreOfWhatWorked, PolicyInTheGrid as e27_PolicyInTheGrid } from "./algorithms/policy-gradient/explain";
+import { CliffLearner as e28_CliffLearner, ExploreOrExploit as e28_ExploreOrExploit } from "./algorithms/q-learning/explain";
+import { CrowdGuess as e29_CrowdGuess, ForestVote as e29_ForestVote, BootstrapBag as e29_BootstrapBag } from "./algorithms/random-forest/explain";
+import { Memorise as e30_Memorise, PenaltyOnSize as e30_PenaltyOnSize, RandomAbsences as e30_RandomAbsences, StopInTime as e30_StopInTime } from "./algorithms/regularization/explain";
+import { EditNotRewrite as e31_EditNotRewrite, ExpressLane as e31_ExpressLane, TrainingRace as e31_TrainingRace } from "./algorithms/resnet/explain";
+import { ReadingOneWordAtATime as e32_ReadingOneWordAtATime, HowLongItRemembers as e32_HowLongItRemembers } from "./algorithms/rnn/explain";
+import { WidestRoad as e33_WidestRoad, OnlyTheEdges as e33_OnlyTheEdges, StrictOrForgiving as e33_StrictOrForgiving, LiftToSeparate as e33_LiftToSeparate, BendyBoundary as e33_BendyBoundary } from "./algorithms/svm/explain";
+import { ArchitectureMap as e36_ArchitectureMap, WordOrder as e36_WordOrder, NextWordGame as e36_NextWordGame } from "./algorithms/transformer/explain";
+import { FiftyMultiplications as e37_FiftyMultiplications, SignalThroughLayers as e37_SignalThroughLayers, IdenticalTwins as e37_IdenticalTwins } from "./algorithms/weight-init/explain";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const explainers: Record<string, Record<string, ComponentType<any>>> = {
@@ -52,24 +52,24 @@ export const explainers: Record<string, Record<string, ComponentType<any>>> = {
   "k-means": { ShopTerritories: e11_ShopTerritories, TwoMoves: e11_TwoMoves, UnluckyStart: e11_UnluckyStart, HowManyGroups: e11_HowManyGroups, WhatItMisses: e11_WhatItMisses },
   "knn": { AskTheNeighbours: e12_AskTheNeighbours, HowManyToAsk: e12_HowManyToAsk, UnitsMatter: e12_UnitsMatter, LostInSpace: e12_LostInSpace },
   "linear-regression": { FitByHand: e13_FitByHand, DownTheBowl: e13_DownTheBowl, OutlierTug: e13_OutlierTug, BendTheLine: e13_BendTheLine },
-  "logistic-regression": { PassCurve: e15_PassCurve, SurpriseScore: e15_SurpriseScore, SpamThreshold: e15_SpamThreshold, CurvedBoundary: e15_CurvedBoundary },
-  "loss-functions": { OneNumberForEveryone: e16_OneNumberForEveryone, HowHardToPunish: e16_HowHardToPunish, ConfidentlyRight: e16_ConfidentlyRight },
-  "lstm-gru": { GateControls: e17_GateControls, HoldThatThought: e17_HoldThatThought },
-  "mcts": { RandomPlayouts: e18_RandomPlayouts, TreeSearchGrows: e18_TreeSearchGrows },
-  "mdp-value-iteration": { ValuesSpreadOut: e19_ValuesSpreadOut, WhatChangesThePlan: e19_WhatChangesThePlan, LaterIsWorthLess: e19_LaterIsWorthLess },
-  "minimax-alpha-beta": { PlayPerfectOpponent: e20_PlayPerfectOpponent, HowMuchPruningSaves: e20_HowMuchPruningSaves },
-  "mlp-backprop": { XorFromLayers: e21_XorFromLayers, MoreNeuronsMoreBends: e21_MoreNeuronsMoreBends, BlameGame: e21_BlameGame },
-  "naive-bayes": { WordEvidence: e22_WordEvidence, BaseRates: e22_BaseRates, BellCurves: e22_BellCurves },
-  "optimizers": { ZigZag: e23_ZigZag, Race: e23_Race },
-  "pca": { BestDirection: e24_BestDirection, ScaleFirst: e24_ScaleFirst, HowManyComponents: e24_HowManyComponents },
-  "perceptron": { BeachNeuron: e25_BeachNeuron, LearnFromMistakes: e25_LearnFromMistakes, XorWall: e25_XorWall },
-  "policy-gradient": { DoMoreOfWhatWorked: e26_DoMoreOfWhatWorked, PolicyInTheGrid: e26_PolicyInTheGrid },
-  "q-learning": { CliffLearner: e27_CliffLearner, ExploreOrExploit: e27_ExploreOrExploit },
-  "random-forest": { CrowdGuess: e28_CrowdGuess, ForestVote: e28_ForestVote, BootstrapBag: e28_BootstrapBag },
-  "regularization": { Memorise: e29_Memorise, PenaltyOnSize: e29_PenaltyOnSize, RandomAbsences: e29_RandomAbsences, StopInTime: e29_StopInTime },
-  "resnet": { EditNotRewrite: e30_EditNotRewrite, ExpressLane: e30_ExpressLane, TrainingRace: e30_TrainingRace },
-  "rnn": { ReadingOneWordAtATime: e31_ReadingOneWordAtATime, HowLongItRemembers: e31_HowLongItRemembers },
-  "svm": { WidestRoad: e32_WidestRoad, OnlyTheEdges: e32_OnlyTheEdges, StrictOrForgiving: e32_StrictOrForgiving, LiftToSeparate: e32_LiftToSeparate, BendyBoundary: e32_BendyBoundary },
-  "transformer": { ArchitectureMap: e35_ArchitectureMap, WordOrder: e35_WordOrder, NextWordGame: e35_NextWordGame },
-  "weight-init": { FiftyMultiplications: e36_FiftyMultiplications, SignalThroughLayers: e36_SignalThroughLayers, IdenticalTwins: e36_IdenticalTwins },
+  "logistic-regression": { PassCurve: e16_PassCurve, SurpriseScore: e16_SurpriseScore, SpamThreshold: e16_SpamThreshold, CurvedBoundary: e16_CurvedBoundary },
+  "loss-functions": { OneNumberForEveryone: e17_OneNumberForEveryone, HowHardToPunish: e17_HowHardToPunish, ConfidentlyRight: e17_ConfidentlyRight },
+  "lstm-gru": { GateControls: e18_GateControls, HoldThatThought: e18_HoldThatThought },
+  "mcts": { RandomPlayouts: e19_RandomPlayouts, TreeSearchGrows: e19_TreeSearchGrows },
+  "mdp-value-iteration": { ValuesSpreadOut: e20_ValuesSpreadOut, WhatChangesThePlan: e20_WhatChangesThePlan, LaterIsWorthLess: e20_LaterIsWorthLess },
+  "minimax-alpha-beta": { PlayPerfectOpponent: e21_PlayPerfectOpponent, HowMuchPruningSaves: e21_HowMuchPruningSaves },
+  "mlp-backprop": { XorFromLayers: e22_XorFromLayers, MoreNeuronsMoreBends: e22_MoreNeuronsMoreBends, BlameGame: e22_BlameGame },
+  "naive-bayes": { WordEvidence: e23_WordEvidence, BaseRates: e23_BaseRates, BellCurves: e23_BellCurves },
+  "optimizers": { ZigZag: e24_ZigZag, Race: e24_Race },
+  "pca": { BestDirection: e25_BestDirection, ScaleFirst: e25_ScaleFirst, HowManyComponents: e25_HowManyComponents },
+  "perceptron": { BeachNeuron: e26_BeachNeuron, LearnFromMistakes: e26_LearnFromMistakes, XorWall: e26_XorWall },
+  "policy-gradient": { DoMoreOfWhatWorked: e27_DoMoreOfWhatWorked, PolicyInTheGrid: e27_PolicyInTheGrid },
+  "q-learning": { CliffLearner: e28_CliffLearner, ExploreOrExploit: e28_ExploreOrExploit },
+  "random-forest": { CrowdGuess: e29_CrowdGuess, ForestVote: e29_ForestVote, BootstrapBag: e29_BootstrapBag },
+  "regularization": { Memorise: e30_Memorise, PenaltyOnSize: e30_PenaltyOnSize, RandomAbsences: e30_RandomAbsences, StopInTime: e30_StopInTime },
+  "resnet": { EditNotRewrite: e31_EditNotRewrite, ExpressLane: e31_ExpressLane, TrainingRace: e31_TrainingRace },
+  "rnn": { ReadingOneWordAtATime: e32_ReadingOneWordAtATime, HowLongItRemembers: e32_HowLongItRemembers },
+  "svm": { WidestRoad: e33_WidestRoad, OnlyTheEdges: e33_OnlyTheEdges, StrictOrForgiving: e33_StrictOrForgiving, LiftToSeparate: e33_LiftToSeparate, BendyBoundary: e33_BendyBoundary },
+  "transformer": { ArchitectureMap: e36_ArchitectureMap, WordOrder: e36_WordOrder, NextWordGame: e36_NextWordGame },
+  "weight-init": { FiftyMultiplications: e37_FiftyMultiplications, SignalThroughLayers: e37_SignalThroughLayers, IdenticalTwins: e37_IdenticalTwins },
 };

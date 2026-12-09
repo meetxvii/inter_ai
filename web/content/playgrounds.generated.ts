@@ -16,28 +16,29 @@ import p11 from "./algorithms/k-means/playground";
 import p12 from "./algorithms/knn/playground";
 import p13 from "./algorithms/linear-regression/playground";
 import p14 from "./algorithms/llm-decoding/playground";
-import p15 from "./algorithms/logistic-regression/playground";
-import p16 from "./algorithms/loss-functions/playground";
-import p17 from "./algorithms/lstm-gru/playground";
-import p18 from "./algorithms/mcts/playground";
-import p19 from "./algorithms/mdp-value-iteration/playground";
-import p20 from "./algorithms/minimax-alpha-beta/playground";
-import p21 from "./algorithms/mlp-backprop/playground";
-import p22 from "./algorithms/naive-bayes/playground";
-import p23 from "./algorithms/optimizers/playground";
-import p24 from "./algorithms/pca/playground";
-import p25 from "./algorithms/perceptron/playground";
-import p26 from "./algorithms/policy-gradient/playground";
-import p27 from "./algorithms/q-learning/playground";
-import p28 from "./algorithms/random-forest/playground";
-import p29 from "./algorithms/regularization/playground";
-import p30 from "./algorithms/resnet/playground";
-import p31 from "./algorithms/rnn/playground";
-import p32 from "./algorithms/svm/playground";
-import p33 from "./algorithms/tokenization/playground";
-import p34 from "./algorithms/tool-calling/playground";
-import p35 from "./algorithms/transformer/playground";
-import p36 from "./algorithms/weight-init/playground";
+import p15 from "./algorithms/llm-inference/playground";
+import p16 from "./algorithms/logistic-regression/playground";
+import p17 from "./algorithms/loss-functions/playground";
+import p18 from "./algorithms/lstm-gru/playground";
+import p19 from "./algorithms/mcts/playground";
+import p20 from "./algorithms/mdp-value-iteration/playground";
+import p21 from "./algorithms/minimax-alpha-beta/playground";
+import p22 from "./algorithms/mlp-backprop/playground";
+import p23 from "./algorithms/naive-bayes/playground";
+import p24 from "./algorithms/optimizers/playground";
+import p25 from "./algorithms/pca/playground";
+import p26 from "./algorithms/perceptron/playground";
+import p27 from "./algorithms/policy-gradient/playground";
+import p28 from "./algorithms/q-learning/playground";
+import p29 from "./algorithms/random-forest/playground";
+import p30 from "./algorithms/regularization/playground";
+import p31 from "./algorithms/resnet/playground";
+import p32 from "./algorithms/rnn/playground";
+import p33 from "./algorithms/svm/playground";
+import p34 from "./algorithms/tokenization/playground";
+import p35 from "./algorithms/tool-calling/playground";
+import p36 from "./algorithms/transformer/playground";
+import p37 from "./algorithms/weight-init/playground";
 
 export const playgrounds: Record<string, ComponentType> = {
   "a-star": p0,
@@ -55,26 +56,27 @@ export const playgrounds: Record<string, ComponentType> = {
   "knn": p12,
   "linear-regression": p13,
   "llm-decoding": p14,
-  "logistic-regression": p15,
-  "loss-functions": p16,
-  "lstm-gru": p17,
-  "mcts": p18,
-  "mdp-value-iteration": p19,
-  "minimax-alpha-beta": p20,
-  "mlp-backprop": p21,
-  "naive-bayes": p22,
-  "optimizers": p23,
-  "pca": p24,
-  "perceptron": p25,
-  "policy-gradient": p26,
-  "q-learning": p27,
-  "random-forest": p28,
-  "regularization": p29,
-  "resnet": p30,
-  "rnn": p31,
-  "svm": p32,
-  "tokenization": p33,
-  "tool-calling": p34,
-  "transformer": p35,
-  "weight-init": p36,
+  "llm-inference": p15,
+  "logistic-regression": p16,
+  "loss-functions": p17,
+  "lstm-gru": p18,
+  "mcts": p19,
+  "mdp-value-iteration": p20,
+  "minimax-alpha-beta": p21,
+  "mlp-backprop": p22,
+  "naive-bayes": p23,
+  "optimizers": p24,
+  "pca": p25,
+  "perceptron": p26,
+  "policy-gradient": p27,
+  "q-learning": p28,
+  "random-forest": p29,
+  "regularization": p30,
+  "resnet": p31,
+  "rnn": p32,
+  "svm": p33,
+  "tokenization": p34,
+  "tool-calling": p35,
+  "transformer": p36,
+  "weight-init": p37,
 };

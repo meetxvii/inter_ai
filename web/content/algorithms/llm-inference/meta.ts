@@ -1,0 +1,50 @@
+import { defineAlgorithm } from "@/lib/content/types";
+
+export default defineAlgorithm({
+  slug: "llm-inference",
+  title: "LLM Inference: KV Cache & Context",
+  family: "llms-agents",
+  summary: "Generation reuses each token's keys and values from a KV cache, which turns quadratic recomputation into one new position per step and moves the bottleneck from compute to memory.",
+  tags: ["llm", "inference", "kv-cache", "context-window", "latency", "gqa"],
+  prereqs: ["attention", "transformer", "tokenization"],
+  related: ["llm-decoding", "rag", "agent-harness"],
+  task: "concept",
+  compute: "live",
+  status: "rough",
+  scenes: [
+    { id: "NoCache", title: "Without a cache every token recomputes the whole context" },
+    { id: "WithCache", title: "With a cache each token computes one position" },
+    { id: "MemoryGrows", title: "The cache grows with context and batch, and becomes the limit" },
+  ],
+  cheatsheet: {
+    time: { train: "None: inference only", predict: "Prefill $O(P^2)$ in parallel; each decoded token $O(n)$ with a cache (vs $O(n^2)$ without)" },
+    space: "KV cache $= 2 \\cdot L \\cdot H_{kv} \\cdot d \\cdot b \\cdot n \\cdot B$ bytes",
+    equations: [
+      "KV bytes per token $= 2\\,L\\,H_{kv}\\,d\\,b$ (keys and values, layers, KV heads, head size, bytes)",
+      "Without cache: tokens computed $\\approx GP + G^2/2$; with cache: $P + G - 1$",
+      "Requests per GPU $\\approx \\left\\lfloor M_{\\text{cache}} / (n \\cdot \\text{bytes/token}) \\right\\rfloor$",
+    ],
+    hyperparams: [
+      { name: "Context length $n$", effect: "Cache memory grows linearly; attention work per token grows linearly." },
+      { name: "Batch size", effect: "Raises throughput (weights are read once for many sequences) but multiplies cache memory." },
+      { name: "KV heads (GQA/MQA)", effect: "Fewer KV heads shrink the cache proportionally; fixed at training time." },
+      { name: "KV precision", effect: "int8 or lower halves the cache again, with small accuracy cost." },
+      { name: "Prefix caching", effect: "Reuses cached keys/values for identical prompt prefixes across requests." },
+    ],
+    assumptions: ["Earlier tokens' keys and values never change (causal attention)", "Memory bandwidth, not FLOPs, limits decoding"],
+    failureModes: ["Cache exhaustion: new requests queue or get evicted", "Long prompts make time-to-first-token slow", "Prefix cache misses when the prompt differs by one early token", "Fragmentation of contiguous caches without paging"],
+    useWhen: ["Always for autoregressive generation", "Prefix caching when many requests share a long system prompt or document"],
+    avoidWhen: ["Never disable the KV cache in production; shrink it instead (GQA, quantisation, shorter context)"],
+  },
+  interview: [
+    { level: "basic", q: "What is cached in a KV cache?", a: "The key and value vectors of every previous token at every layer. Queries are not cached: only the newest token needs one. Earlier keys and values cannot change because attention is causal." },
+    { level: "basic", q: "Why does the KV cache speed up generation?", a: "Without it, every new token recomputes keys and values for the whole context, so work grows quadratically. With it, each step computes one position and reads the rest from memory, so work per token is linear in context." },
+    { level: "basic", q: "What are prefill and decode?", a: "Prefill processes the whole prompt in one parallel pass and fills the cache; it is compute-bound. Decode then generates one token per pass, reading the whole cache; it is memory-bandwidth-bound." },
+    { level: "intermediate", q: "How big is the KV cache?", a: "$2 \\cdot \\text{layers} \\cdot \\text{KV heads} \\cdot \\text{head dim} \\cdot \\text{bytes} \\cdot \\text{tokens} \\cdot \\text{batch}$. A 7B-class model with full multi-head attention in fp16 needs about 0.5 MiB per token, or 4 GiB for one 8k-token request." },
+    { level: "intermediate", q: "How does grouped-query attention help?", a: "Several query heads share one key/value head, so the cache is smaller by the sharing factor and decoding reads fewer bytes. It must be built into the model at training time." },
+    { level: "intermediate", q: "Why does a longer context cost more even with a cache?", a: "The cache grows with context, so each decode step reads more memory and scores more keys, and fewer requests fit on a GPU. Prefill also costs quadratic attention in the prompt length." },
+    { level: "advanced", q: "What is prefix (prompt) caching?", a: "If requests share an identical prefix (a system prompt, a document), their keys and values are computed once and reused. Only the new suffix is prefilled, cutting time-to-first-token and cost. It needs an exact token match." },
+    { level: "advanced", q: "What problem does paged attention solve?", a: "Contiguous per-request caches waste memory through fragmentation and over-reservation. Paged attention stores the cache in fixed-size blocks, like virtual memory, so more requests fit and sharing prefixes is cheap." },
+    { level: "advanced", q: "Why does batching raise throughput but hurt latency?", a: "Decoding is bandwidth-bound: reading the weights once serves many sequences, so tokens per second rise. But each step takes slightly longer and every sequence needs cache memory, which caps the batch." },
+  ],
+});
