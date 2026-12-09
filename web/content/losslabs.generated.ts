@@ -33,9 +33,10 @@ import ll28 from "./algorithms/regularization/losslab";
 import ll29 from "./algorithms/resnet/losslab";
 import ll30 from "./algorithms/rnn/losslab";
 import ll31 from "./algorithms/svm/losslab";
-import ll32 from "./algorithms/tool-calling/losslab";
-import ll33 from "./algorithms/transformer/losslab";
-import ll34 from "./algorithms/weight-init/losslab";
+import ll32 from "./algorithms/tokenization/losslab";
+import ll33 from "./algorithms/tool-calling/losslab";
+import ll34 from "./algorithms/transformer/losslab";
+import ll35 from "./algorithms/weight-init/losslab";
 
 export const lossLabs: Record<string, ComponentType> = {
   "a-star": ll0,
@@ -70,7 +71,8 @@ export const lossLabs: Record<string, ComponentType> = {
   "resnet": ll29,
   "rnn": ll30,
   "svm": ll31,
-  "tool-calling": ll32,
-  "transformer": ll33,
-  "weight-init": ll34,
+  "tokenization": ll32,
+  "tool-calling": ll33,
+  "transformer": ll34,
+  "weight-init": ll35,
 };

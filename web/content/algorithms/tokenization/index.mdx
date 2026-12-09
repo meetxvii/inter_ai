@@ -1,0 +1,33 @@
+A language model does not read text. It reads **token ids**: integers that index rows of an embedding table. The tokenizer is the fixed, learned map between strings and those ids, and it decides what the model can see cheaply and what it cannot.
+
+## Byte-pair encoding
+
+1. Start with a vocabulary of single characters (or bytes), plus a word-boundary marker.
+2. Count every adjacent pair across the corpus.
+3. Merge the most frequent pair into one new token everywhere it occurs.
+4. Repeat until the vocabulary reaches the target size.
+
+The ordered list of merges *is* the tokenizer. To encode new text, split it into characters and replay the merges in order.
+
+## The trade you are tuning
+
+$$
+\text{compression} = \frac{\#\text{characters}}{\#\text{tokens}}
+$$
+
+More merges mean more characters per token, so shorter sequences. Attention cost grows with the square of the sequence length and the KV cache grows linearly, so shorter is cheaper. But every merge adds a row to the embedding table and the output layer, and rare tokens are seen too seldom to learn well. Real models land between tens of thousands and a few hundred thousand tokens.
+
+## What breaks
+
+- **Numbers** split into pieces that depend on frequency, not place value. `2026` may be one token and `2027` two, which makes arithmetic harder.
+- **Other languages and code** cost more tokens if the corpus favoured English. The same sentence can cost several times more.
+- **Glitch tokens** exist when the tokenizer's corpus contained strings the model rarely saw.
+- **Changing the tokenizer** breaks a trained model: embeddings are tied to ids.
+- Pricing, context limits and latency are all counted in tokens, not characters.
+
+## Build it
+
+1. Run `code/scratch.py` and read the merge list for your own paragraph.
+2. Tokenise a sentence in another language with a tokenizer trained on English. Compare tokens per word.
+3. Train two tokenizers with 50 and 500 merges. Compare sequence length and the number of tokens seen fewer than five times.
+4. Compare your merge list with a real tokenizer's output (`code/library.py`).

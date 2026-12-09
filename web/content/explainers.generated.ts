@@ -33,8 +33,8 @@ import { Memorise as e28_Memorise, PenaltyOnSize as e28_PenaltyOnSize, RandomAbs
 import { EditNotRewrite as e29_EditNotRewrite, ExpressLane as e29_ExpressLane, TrainingRace as e29_TrainingRace } from "./algorithms/resnet/explain";
 import { ReadingOneWordAtATime as e30_ReadingOneWordAtATime, HowLongItRemembers as e30_HowLongItRemembers } from "./algorithms/rnn/explain";
 import { WidestRoad as e31_WidestRoad, OnlyTheEdges as e31_OnlyTheEdges, StrictOrForgiving as e31_StrictOrForgiving, LiftToSeparate as e31_LiftToSeparate, BendyBoundary as e31_BendyBoundary } from "./algorithms/svm/explain";
-import { ArchitectureMap as e33_ArchitectureMap, WordOrder as e33_WordOrder, NextWordGame as e33_NextWordGame } from "./algorithms/transformer/explain";
-import { FiftyMultiplications as e34_FiftyMultiplications, SignalThroughLayers as e34_SignalThroughLayers, IdenticalTwins as e34_IdenticalTwins } from "./algorithms/weight-init/explain";
+import { ArchitectureMap as e34_ArchitectureMap, WordOrder as e34_WordOrder, NextWordGame as e34_NextWordGame } from "./algorithms/transformer/explain";
+import { FiftyMultiplications as e35_FiftyMultiplications, SignalThroughLayers as e35_SignalThroughLayers, IdenticalTwins as e35_IdenticalTwins } from "./algorithms/weight-init/explain";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const explainers: Record<string, Record<string, ComponentType<any>>> = {
@@ -70,6 +70,6 @@ export const explainers: Record<string, Record<string, ComponentType<any>>> = {
   "resnet": { EditNotRewrite: e29_EditNotRewrite, ExpressLane: e29_ExpressLane, TrainingRace: e29_TrainingRace },
   "rnn": { ReadingOneWordAtATime: e30_ReadingOneWordAtATime, HowLongItRemembers: e30_HowLongItRemembers },
   "svm": { WidestRoad: e31_WidestRoad, OnlyTheEdges: e31_OnlyTheEdges, StrictOrForgiving: e31_StrictOrForgiving, LiftToSeparate: e31_LiftToSeparate, BendyBoundary: e31_BendyBoundary },
-  "transformer": { ArchitectureMap: e33_ArchitectureMap, WordOrder: e33_WordOrder, NextWordGame: e33_NextWordGame },
-  "weight-init": { FiftyMultiplications: e34_FiftyMultiplications, SignalThroughLayers: e34_SignalThroughLayers, IdenticalTwins: e34_IdenticalTwins },
+  "transformer": { ArchitectureMap: e34_ArchitectureMap, WordOrder: e34_WordOrder, NextWordGame: e34_NextWordGame },
+  "weight-init": { FiftyMultiplications: e35_FiftyMultiplications, SignalThroughLayers: e35_SignalThroughLayers, IdenticalTwins: e35_IdenticalTwins },
 };
