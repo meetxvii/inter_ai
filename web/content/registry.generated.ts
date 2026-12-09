@@ -16,28 +16,29 @@ import m12 from "./algorithms/knn/meta";
 import m13 from "./algorithms/linear-regression/meta";
 import m14 from "./algorithms/llm-decoding/meta";
 import m15 from "./algorithms/llm-inference/meta";
-import m16 from "./algorithms/logistic-regression/meta";
-import m17 from "./algorithms/loss-functions/meta";
-import m18 from "./algorithms/lstm-gru/meta";
-import m19 from "./algorithms/mcts/meta";
-import m20 from "./algorithms/mdp-value-iteration/meta";
-import m21 from "./algorithms/minimax-alpha-beta/meta";
-import m22 from "./algorithms/mlp-backprop/meta";
-import m23 from "./algorithms/naive-bayes/meta";
-import m24 from "./algorithms/optimizers/meta";
-import m25 from "./algorithms/pca/meta";
-import m26 from "./algorithms/perceptron/meta";
-import m27 from "./algorithms/policy-gradient/meta";
-import m28 from "./algorithms/q-learning/meta";
-import m29 from "./algorithms/random-forest/meta";
-import m30 from "./algorithms/regularization/meta";
-import m31 from "./algorithms/resnet/meta";
-import m32 from "./algorithms/rnn/meta";
-import m33 from "./algorithms/svm/meta";
-import m34 from "./algorithms/tokenization/meta";
-import m35 from "./algorithms/tool-calling/meta";
-import m36 from "./algorithms/transformer/meta";
-import m37 from "./algorithms/weight-init/meta";
+import m16 from "./algorithms/llm-training-alignment/meta";
+import m17 from "./algorithms/logistic-regression/meta";
+import m18 from "./algorithms/loss-functions/meta";
+import m19 from "./algorithms/lstm-gru/meta";
+import m20 from "./algorithms/mcts/meta";
+import m21 from "./algorithms/mdp-value-iteration/meta";
+import m22 from "./algorithms/minimax-alpha-beta/meta";
+import m23 from "./algorithms/mlp-backprop/meta";
+import m24 from "./algorithms/naive-bayes/meta";
+import m25 from "./algorithms/optimizers/meta";
+import m26 from "./algorithms/pca/meta";
+import m27 from "./algorithms/perceptron/meta";
+import m28 from "./algorithms/policy-gradient/meta";
+import m29 from "./algorithms/q-learning/meta";
+import m30 from "./algorithms/random-forest/meta";
+import m31 from "./algorithms/regularization/meta";
+import m32 from "./algorithms/resnet/meta";
+import m33 from "./algorithms/rnn/meta";
+import m34 from "./algorithms/svm/meta";
+import m35 from "./algorithms/tokenization/meta";
+import m36 from "./algorithms/tool-calling/meta";
+import m37 from "./algorithms/transformer/meta";
+import m38 from "./algorithms/weight-init/meta";
 
 export const modules: ModuleEntry[] = [
   {
@@ -185,6 +186,14 @@ export const modules: ModuleEntry[] = [
   {
     meta: m16,
     codeFiles: ["scratch.py","library.py"],
+    loadContent: () => import("./algorithms/llm-training-alignment/index.mdx"),
+    hasPlayground: true,
+    hasQuiz: true,
+    hasLosses: true,
+  },
+  {
+    meta: m17,
+    codeFiles: ["scratch.py","library.py"],
     loadContent: () => import("./algorithms/logistic-regression/index.mdx"),
     loadExplain: () => import("./algorithms/logistic-regression/explain.mdx"),
     hasPlayground: true,
@@ -192,7 +201,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m17,
+    meta: m18,
     codeFiles: ["scratch.py","library.py"],
     loadContent: () => import("./algorithms/loss-functions/index.mdx"),
     loadExplain: () => import("./algorithms/loss-functions/explain.mdx"),
@@ -201,7 +210,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m18,
+    meta: m19,
     codeFiles: ["scratch.py","library.py"],
     loadContent: () => import("./algorithms/lstm-gru/index.mdx"),
     loadExplain: () => import("./algorithms/lstm-gru/explain.mdx"),
@@ -210,7 +219,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m19,
+    meta: m20,
     codeFiles: ["scratch.py"],
     loadContent: () => import("./algorithms/mcts/index.mdx"),
     loadExplain: () => import("./algorithms/mcts/explain.mdx"),
@@ -219,7 +228,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m20,
+    meta: m21,
     codeFiles: ["scratch.py"],
     loadContent: () => import("./algorithms/mdp-value-iteration/index.mdx"),
     loadExplain: () => import("./algorithms/mdp-value-iteration/explain.mdx"),
@@ -228,7 +237,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m21,
+    meta: m22,
     codeFiles: ["scratch.py"],
     loadContent: () => import("./algorithms/minimax-alpha-beta/index.mdx"),
     loadExplain: () => import("./algorithms/minimax-alpha-beta/explain.mdx"),
@@ -237,7 +246,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m22,
+    meta: m23,
     codeFiles: ["scratch.py","library.py"],
     loadContent: () => import("./algorithms/mlp-backprop/index.mdx"),
     loadExplain: () => import("./algorithms/mlp-backprop/explain.mdx"),
@@ -246,7 +255,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m23,
+    meta: m24,
     codeFiles: ["scratch.py","library.py"],
     loadContent: () => import("./algorithms/naive-bayes/index.mdx"),
     loadExplain: () => import("./algorithms/naive-bayes/explain.mdx"),
@@ -255,7 +264,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m24,
+    meta: m25,
     codeFiles: ["scratch.py","library.py"],
     loadContent: () => import("./algorithms/optimizers/index.mdx"),
     loadExplain: () => import("./algorithms/optimizers/explain.mdx"),
@@ -264,7 +273,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m25,
+    meta: m26,
     codeFiles: ["scratch.py","library.py"],
     loadContent: () => import("./algorithms/pca/index.mdx"),
     loadExplain: () => import("./algorithms/pca/explain.mdx"),
@@ -273,7 +282,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m26,
+    meta: m27,
     codeFiles: ["scratch.py","library.py"],
     loadContent: () => import("./algorithms/perceptron/index.mdx"),
     loadExplain: () => import("./algorithms/perceptron/explain.mdx"),
@@ -282,7 +291,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m27,
+    meta: m28,
     codeFiles: ["scratch.py","library.py"],
     loadContent: () => import("./algorithms/policy-gradient/index.mdx"),
     loadExplain: () => import("./algorithms/policy-gradient/explain.mdx"),
@@ -291,7 +300,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m28,
+    meta: m29,
     codeFiles: ["scratch.py"],
     loadContent: () => import("./algorithms/q-learning/index.mdx"),
     loadExplain: () => import("./algorithms/q-learning/explain.mdx"),
@@ -300,7 +309,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m29,
+    meta: m30,
     codeFiles: ["scratch.py","library.py"],
     loadContent: () => import("./algorithms/random-forest/index.mdx"),
     loadExplain: () => import("./algorithms/random-forest/explain.mdx"),
@@ -309,7 +318,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m30,
+    meta: m31,
     codeFiles: ["scratch.py","library.py"],
     loadContent: () => import("./algorithms/regularization/index.mdx"),
     loadExplain: () => import("./algorithms/regularization/explain.mdx"),
@@ -318,7 +327,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m31,
+    meta: m32,
     codeFiles: ["scratch.py","library.py"],
     loadContent: () => import("./algorithms/resnet/index.mdx"),
     loadExplain: () => import("./algorithms/resnet/explain.mdx"),
@@ -327,7 +336,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m32,
+    meta: m33,
     codeFiles: ["scratch.py","library.py"],
     loadContent: () => import("./algorithms/rnn/index.mdx"),
     loadExplain: () => import("./algorithms/rnn/explain.mdx"),
@@ -336,7 +345,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m33,
+    meta: m34,
     codeFiles: ["scratch.py","library.py"],
     loadContent: () => import("./algorithms/svm/index.mdx"),
     loadExplain: () => import("./algorithms/svm/explain.mdx"),
@@ -345,7 +354,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m34,
+    meta: m35,
     codeFiles: ["scratch.py","library.py"],
     loadContent: () => import("./algorithms/tokenization/index.mdx"),
     hasPlayground: true,
@@ -353,7 +362,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m35,
+    meta: m36,
     codeFiles: ["scratch.py","library.py"],
     loadContent: () => import("./algorithms/tool-calling/index.mdx"),
     hasPlayground: true,
@@ -361,7 +370,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m36,
+    meta: m37,
     codeFiles: ["scratch.py","library.py"],
     loadContent: () => import("./algorithms/transformer/index.mdx"),
     loadExplain: () => import("./algorithms/transformer/explain.mdx"),
@@ -370,7 +379,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m37,
+    meta: m38,
     codeFiles: ["scratch.py","library.py"],
     loadContent: () => import("./algorithms/weight-init/index.mdx"),
     loadExplain: () => import("./algorithms/weight-init/explain.mdx"),

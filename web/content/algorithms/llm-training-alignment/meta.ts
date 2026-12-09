@@ -1,0 +1,51 @@
+import { defineAlgorithm } from "@/lib/content/types";
+
+export default defineAlgorithm({
+  slug: "llm-training-alignment",
+  title: "Training & Alignment (SFT, RLHF, DPO, LoRA)",
+  family: "llms-agents",
+  summary: "LLMs are pretrained on web text, fine-tuned on demonstrations (SFT), then tuned on preferences (RLHF or DPO) with a KL leash to the SFT model; LoRA makes the tuning cheap by learning a low-rank weight update.",
+  tags: ["llm", "pretraining", "sft", "rlhf", "dpo", "lora", "alignment"],
+  prereqs: ["transformer", "loss-functions", "optimizers"],
+  related: ["llm-decoding", "prompting-structured-output", "agent-evals-guardrails"],
+  task: "concept",
+  compute: "live",
+  status: "rough",
+  scenes: [
+    { id: "TrainingPipeline", title: "Pretrain, SFT, preference tuning: what each stage changes" },
+    { id: "PreferencePair", title: "A preference pair and the KL leash (DPO)" },
+    { id: "LowRankUpdate", title: "LoRA: a big update stored as two thin matrices" },
+  ],
+  cheatsheet: {
+    time: { train: "Pretraining dominates (trillions of tokens); SFT and preference tuning are a tiny fraction", predict: "Unchanged: alignment changes weights, not inference cost (LoRA adapters can be merged)" },
+    space: "Full fine-tuning needs gradients and optimiser state for every weight; LoRA trains only $2dr$ numbers per adapted matrix",
+    equations: [
+      "Pretrain / SFT: $\\mathcal{L} = -\\sum_t \\log \\pi_\\theta(y_t \\mid y_{<t})$",
+      "RLHF: $\\max_\\pi\\, \\mathbb{E}[r] - \\beta\\,\\text{KL}(\\pi\\|\\pi_{\\text{ref}})$, optimum $\\pi^* \\propto \\pi_{\\text{ref}}\\,e^{r/\\beta}$",
+      "DPO: $-\\log\\sigma\\big(\\beta[\\log\\tfrac{\\pi(y_w)}{\\pi_{\\text{ref}}(y_w)} - \\log\\tfrac{\\pi(y_l)}{\\pi_{\\text{ref}}(y_l)}]\\big)$",
+      "LoRA: $W' = W + \\tfrac{\\alpha}{r} B A,\; B\\in\\mathbb{R}^{d\\times r},\\, A\\in\\mathbb{R}^{r\\times k}$",
+    ],
+    hyperparams: [
+      { name: "$\\beta$ (KL weight)", effect: "Small $\\beta$ allows big moves and more reward but risks collapse and reward hacking; large $\\beta$ stays near the SFT model." },
+      { name: "LoRA rank $r$", effect: "Higher rank can express a richer update at more parameters; ranks of 8 to 64 are common." },
+      { name: "LoRA alpha", effect: "Scales the adapter's contribution ($\\alpha / r$)." },
+      { name: "Learning rate", effect: "Preference tuning uses much smaller rates than pretraining to avoid forgetting." },
+      { name: "Preference data quality", effect: "Noisy or biased labels (for example preferring longer replies) are learned faithfully." },
+    ],
+    assumptions: ["Preferences are consistent enough to learn from", "The reference model is a sensible starting point", "The reward (or preference data) reflects what you actually want"],
+    failureModes: ["Reward hacking: optimising the proxy, not the goal", "Mode collapse: diversity disappears", "Catastrophic forgetting of pretrained skills", "Length and sycophancy bias from preference data", "DPO lowers the likelihood of both chosen and rejected replies"],
+    useWhen: ["SFT to teach format and style from good examples", "DPO when you have preference pairs and want a simple, stable recipe", "LoRA when GPU memory is limited or you need many task adapters"],
+    avoidWhen: ["Using a large preference-tuning step to teach new facts (it mainly reshapes behaviour)", "Setting $\\beta$ near zero without monitoring KL and diversity"],
+  },
+  interview: [
+    { level: "basic", q: "What are the stages of training a chat LLM?", a: "Pretraining on web text with next-token prediction; supervised fine-tuning on curated demonstrations so it follows instructions; then preference tuning (RLHF or DPO) so it favours replies people prefer." },
+    { level: "basic", q: "Why is SFT not enough?", a: "It only imitates demonstrations. It cannot tell the model that one reply is better than another, so it cannot push beyond the demonstrators or discourage subtle failures." },
+    { level: "basic", q: "What is LoRA?", a: "Freeze the pretrained weights and learn a low-rank update $BA$ for selected matrices. Only $2dr$ parameters per matrix train instead of $d^2$, so fine-tuning needs far less memory and the adapter can be merged afterwards." },
+    { level: "intermediate", q: "What does the KL term do in RLHF?", a: "It penalises moving away from the reference (SFT) model. Without it the policy over-optimises the reward model, exploiting its flaws and collapsing to a few high-scoring replies. $\\beta$ sets the trade-off." },
+    { level: "intermediate", q: "How does DPO relate to RLHF?", a: "Under the same KL-regularised objective the optimal policy is $\\pi^* \\propto \\pi_{\\text{ref}} e^{r/\\beta}$, so the reward can be written in terms of the policy. DPO substitutes that into the preference loss and trains directly on pairs, with no reward model or RL loop." },
+    { level: "intermediate", q: "What is reward hacking?", a: "The policy finds outputs that score high on the learned reward model without being good: very long answers, flattery, confident nonsense. A KL penalty, better reward models and human spot checks all reduce it." },
+    { level: "advanced", q: "Why can DPO reduce the probability of the chosen reply?", a: "The loss only depends on the margin between chosen and rejected log-ratios. It can satisfy it by lowering the rejected reply more than the chosen one, pushing probability onto unseen replies. Adding an SFT term on chosen replies helps." },
+    { level: "advanced", q: "How do you choose LoRA's rank?", a: "Start small (8 to 16) and increase if validation loss stalls. Fine-tuning updates are often close to low rank, so most of the benefit comes at modest ranks; target more matrices before raising the rank very high." },
+    { level: "advanced", q: "What is catastrophic forgetting and how do you limit it?", a: "Fine-tuning can erase skills from pretraining. Use a small learning rate, few epochs, mix in general data, keep a KL leash to the base model, or use adapters (LoRA) that leave base weights untouched." },
+  ],
+});

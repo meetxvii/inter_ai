@@ -1,0 +1,42 @@
+A pretrained language model predicts what text comes next. It is not yet an assistant. Turning it into one takes three stages, each with a different training signal.
+
+## The stages
+
+1. **Pretraining.** Next-token prediction on web-scale text. The model learns language, facts and also the web's mess: rude, wrong and unhelpful replies are in the data.
+2. **Supervised fine-tuning (SFT).** The same loss on curated (prompt, ideal reply) pairs. The model learns the assistant format and tone. Replies absent from the demonstrations lose probability.
+3. **Preference tuning.** People (or a judge model) compare two replies. The model is pushed toward the preferred one, while staying close to the SFT model.
+
+The playground trains a toy policy over six replies through all three stages, so you can watch each one move the bars.
+
+## Keeping a leash on the model
+
+$$
+\max_\pi \; \mathbb{E}[r(x,y)] \;-\; \beta\, \mathrm{KL}\big(\pi \,\|\, \pi_{\text{ref}}\big)
+\qquad\Rightarrow\qquad
+\pi^*(y) \propto \pi_{\text{ref}}(y)\, e^{r(y)/\beta}
+$$
+
+This is **RLHF** with a KL penalty. Without the KL term the policy chases the reward model's flaws. **DPO** reaches the same optimum without a reward model or an RL loop, by training directly on (chosen, rejected) pairs:
+
+$$
+\mathcal{L}_{\text{DPO}} = -\log \sigma\!\Big(\beta\big[\log\tfrac{\pi(y_w)}{\pi_{\text{ref}}(y_w)} - \log\tfrac{\pi(y_l)}{\pi_{\text{ref}}(y_l)}\big]\Big)
+$$
+
+$\beta$ is the knob that matters. Small $\beta$: more reward, more drift, less diversity. Large $\beta$: stays near the SFT model.
+
+## LoRA: cheap fine-tuning
+
+Instead of updating a $d \times d$ weight matrix, learn $\Delta W = BA$ with rank $r \ll d$. That is $2dr$ numbers instead of $d^2$: for $d = 4096$ and $r = 8$, 65,536 instead of about 16.8 million. Updates learned in fine-tuning are close to low rank, so little is lost. The base weights stay frozen, so you can keep one small adapter per task.
+
+## What breaks
+
+- **Reward hacking.** High reward-model score, poor real quality. Watch KL and read samples.
+- **Mode collapse.** Diversity vanishes as $\beta \to 0$ (see the lab).
+- **Biased preferences.** Labellers prefer longer, more flattering replies; the model learns exactly that.
+- **Forgetting.** Aggressive fine-tuning erases pretrained skills.
+
+## Build it
+
+1. Run `code/scratch.py`: DPO on the toy policy, and confirm it reaches the RLHF closed form.
+2. Run `code/library.py`: add a LoRA adapter to a linear layer and check the parameter count.
+3. Vary $\beta$ and plot reward against KL. Find the knee.
