@@ -15,28 +15,29 @@ import l10 from "./algorithms/gradient-boosting/losses";
 import l11 from "./algorithms/k-means/losses";
 import l12 from "./algorithms/knn/losses";
 import l13 from "./algorithms/linear-regression/losses";
-import l14 from "./algorithms/logistic-regression/losses";
-import l15 from "./algorithms/loss-functions/losses";
-import l16 from "./algorithms/lstm-gru/losses";
-import l17 from "./algorithms/mcts/losses";
-import l18 from "./algorithms/mdp-value-iteration/losses";
-import l19 from "./algorithms/minimax-alpha-beta/losses";
-import l20 from "./algorithms/mlp-backprop/losses";
-import l21 from "./algorithms/naive-bayes/losses";
-import l22 from "./algorithms/optimizers/losses";
-import l23 from "./algorithms/pca/losses";
-import l24 from "./algorithms/perceptron/losses";
-import l25 from "./algorithms/policy-gradient/losses";
-import l26 from "./algorithms/q-learning/losses";
-import l27 from "./algorithms/random-forest/losses";
-import l28 from "./algorithms/regularization/losses";
-import l29 from "./algorithms/resnet/losses";
-import l30 from "./algorithms/rnn/losses";
-import l31 from "./algorithms/svm/losses";
-import l32 from "./algorithms/tokenization/losses";
-import l33 from "./algorithms/tool-calling/losses";
-import l34 from "./algorithms/transformer/losses";
-import l35 from "./algorithms/weight-init/losses";
+import l14 from "./algorithms/llm-decoding/losses";
+import l15 from "./algorithms/logistic-regression/losses";
+import l16 from "./algorithms/loss-functions/losses";
+import l17 from "./algorithms/lstm-gru/losses";
+import l18 from "./algorithms/mcts/losses";
+import l19 from "./algorithms/mdp-value-iteration/losses";
+import l20 from "./algorithms/minimax-alpha-beta/losses";
+import l21 from "./algorithms/mlp-backprop/losses";
+import l22 from "./algorithms/naive-bayes/losses";
+import l23 from "./algorithms/optimizers/losses";
+import l24 from "./algorithms/pca/losses";
+import l25 from "./algorithms/perceptron/losses";
+import l26 from "./algorithms/policy-gradient/losses";
+import l27 from "./algorithms/q-learning/losses";
+import l28 from "./algorithms/random-forest/losses";
+import l29 from "./algorithms/regularization/losses";
+import l30 from "./algorithms/resnet/losses";
+import l31 from "./algorithms/rnn/losses";
+import l32 from "./algorithms/svm/losses";
+import l33 from "./algorithms/tokenization/losses";
+import l34 from "./algorithms/tool-calling/losses";
+import l35 from "./algorithms/transformer/losses";
+import l36 from "./algorithms/weight-init/losses";
 
 export const losses: Record<string, LossGuide> = {
   "a-star": l0,
@@ -53,26 +54,27 @@ export const losses: Record<string, LossGuide> = {
   "k-means": l11,
   "knn": l12,
   "linear-regression": l13,
-  "logistic-regression": l14,
-  "loss-functions": l15,
-  "lstm-gru": l16,
-  "mcts": l17,
-  "mdp-value-iteration": l18,
-  "minimax-alpha-beta": l19,
-  "mlp-backprop": l20,
-  "naive-bayes": l21,
-  "optimizers": l22,
-  "pca": l23,
-  "perceptron": l24,
-  "policy-gradient": l25,
-  "q-learning": l26,
-  "random-forest": l27,
-  "regularization": l28,
-  "resnet": l29,
-  "rnn": l30,
-  "svm": l31,
-  "tokenization": l32,
-  "tool-calling": l33,
-  "transformer": l34,
-  "weight-init": l35,
+  "llm-decoding": l14,
+  "logistic-regression": l15,
+  "loss-functions": l16,
+  "lstm-gru": l17,
+  "mcts": l18,
+  "mdp-value-iteration": l19,
+  "minimax-alpha-beta": l20,
+  "mlp-backprop": l21,
+  "naive-bayes": l22,
+  "optimizers": l23,
+  "pca": l24,
+  "perceptron": l25,
+  "policy-gradient": l26,
+  "q-learning": l27,
+  "random-forest": l28,
+  "regularization": l29,
+  "resnet": l30,
+  "rnn": l31,
+  "svm": l32,
+  "tokenization": l33,
+  "tool-calling": l34,
+  "transformer": l35,
+  "weight-init": l36,
 };

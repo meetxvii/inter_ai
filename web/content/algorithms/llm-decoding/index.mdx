@@ -1,0 +1,37 @@
+At every step a language model outputs a **probability for every token in its vocabulary**. It does not write anything. **Decoding** is the loop around it: pick a token, append it, run the model again.
+
+## The loop
+
+1. Run the model on the text so far. It returns logits $z_v$ for every token $v$.
+2. Shape them: divide by a temperature, then optionally cut the tail (top-k or top-p).
+3. Choose one token: the most probable (greedy) or a random draw.
+4. Append it and repeat until an end token or a length limit.
+
+## The knobs
+
+$$
+p_T(v) = \frac{e^{z_v/T}}{\sum_u e^{z_u/T}}
+$$
+
+- **Temperature $T$.** Below 1 the distribution sharpens; above 1 it flattens. As $T \to 0$ it becomes greedy.
+- **Top-k.** Keep only the $k$ most likely tokens.
+- **Top-p (nucleus).** Keep the smallest set of tokens whose probabilities add up to $p$. The set shrinks when the model is confident and grows when it is not, which a fixed $k$ cannot do.
+- **Seed.** Fixes the random draws so a run can be repeated.
+
+## Which to use
+
+Use low temperature or greedy when there is one right answer: extraction, code, maths, structured output. Use temperature around 0.7 with top-p for writing and chat, where variety matters. For answers that must be right, sample several and vote, or verify with a tool.
+
+## What breaks
+
+- **Greedy loops.** On open-ended text the locally best token repeats a phrase forever. The lab shows 87% repeated 3-grams.
+- **Hot sampling drifts.** A rare token early in a sentence can lead somewhere false or meaningless.
+- **Perplexity misleads.** Repetition is very predictable, so it scores well.
+- **Temperature 0 is not bit-exact** across batches and hardware: near-ties can flip.
+
+## Build it
+
+1. Run `code/scratch.py` and print the distribution after each shaping step.
+2. Add a repetition penalty and measure distinct bigrams again.
+3. Implement min-p (cut tokens below a fraction of the top probability) and compare it with top-p.
+4. Sample five answers at temperature 0.8 and take a majority vote.

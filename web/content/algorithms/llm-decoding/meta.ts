@@ -1,0 +1,50 @@
+import { defineAlgorithm } from "@/lib/content/types";
+
+export default defineAlgorithm({
+  slug: "llm-decoding",
+  title: "LLM Decoding & Sampling",
+  family: "llms-agents",
+  summary: "The model gives a probability for every next token; decoding (greedy, temperature, top-k, top-p) is the rule that picks one, and it decides whether text loops or reads well.",
+  tags: ["llm", "decoding", "sampling", "temperature", "top-p", "perplexity"],
+  prereqs: ["tokenization", "transformer"],
+  related: ["llm-inference", "prompting-structured-output", "tool-calling"],
+  task: "concept",
+  compute: "live",
+  status: "rough",
+  scenes: [
+    { id: "TemperatureBars", title: "Temperature reshapes the next-token bars" },
+    { id: "TopKTopP", title: "Top-k keeps a fixed number, top-p keeps a probability mass" },
+    { id: "GreedyLoops", title: "Why greedy decoding repeats itself" },
+  ],
+  cheatsheet: {
+    time: { train: "None: decoding runs after training", predict: "One forward pass per generated token; sampling itself is $O(|V|)$ per step" },
+    space: "KV cache grows with the sequence; the sampler needs only the $|V|$ logits",
+    equations: [
+      "$p_T(v) = \\dfrac{\\exp(z_v/T)}{\\sum_u \\exp(z_u/T)}$",
+      "Top-p: smallest $V_p$ with $\\sum_{v \\in V_p} p(v) \\ge p$",
+      "$\\text{PPL} = 2^{-\\frac1n \\sum_t \\log_2 p(y_t \\mid y_{<t})}$",
+    ],
+    hyperparams: [
+      { name: "Temperature", effect: "Below 1 sharpens the distribution (safer, more repetitive); above 1 flattens it (more varied, more errors)." },
+      { name: "Top-k", effect: "Caps the number of candidates regardless of confidence." },
+      { name: "Top-p", effect: "Caps probability mass; the candidate count adapts to the model's confidence." },
+      { name: "Repetition penalty", effect: "Down-weights tokens already generated; reduces loops, can distort exact copying." },
+      { name: "Seed", effect: "Fixes the random draws, so the same prompt gives the same text (when the rest is unchanged)." },
+    ],
+    assumptions: ["The model's probabilities are reasonably calibrated", "One sequence is sampled left to right, one token at a time"],
+    failureModes: ["Greedy and beam search loop on open-ended text", "High temperature produces incoherent or false statements", "Temperature 0 is still not perfectly deterministic on shared hardware", "Truncation hides that the model was unsure"],
+    useWhen: ["Low temperature or greedy for extraction, code, structured output and maths", "Temperature around 0.7 with top-p for chat and writing"],
+    avoidWhen: ["Using high temperature where one exact answer is needed", "Judging a sampler by perplexity alone"],
+  },
+  interview: [
+    { level: "basic", q: "What does temperature do?", a: "It divides the logits before the softmax. Below 1 the distribution gets peakier (more deterministic); above 1 it flattens (more random). At $T\\to 0$ it becomes greedy." },
+    { level: "basic", q: "Greedy decoding versus sampling?", a: "Greedy always picks the most probable token: deterministic but prone to loops. Sampling draws from the distribution, giving varied text at the cost of occasional low-probability mistakes." },
+    { level: "basic", q: "Why not always use temperature 0?", a: "Open-ended text gets repetitive and dull, and the locally best token is not always on the best sequence. But for extraction, code and maths, low temperature is usually the right choice." },
+    { level: "intermediate", q: "Top-k versus top-p?", a: "Top-k keeps a fixed number of candidates; top-p keeps the smallest set with cumulative probability $p$. Top-p adapts: few candidates when the model is sure, many when it is not." },
+    { level: "intermediate", q: "Why can a low perplexity be a bad sign for generated text?", a: "Perplexity measures how predictable the text is to the model. Repetitive loops are very predictable, so they score well. Pair it with diversity and human or task-based judgement." },
+    { level: "intermediate", q: "What is beam search and why is it rarely used for chat?", a: "Beam search keeps the $B$ highest-probability partial sequences. It suits tasks with a single right output (translation) but tends to produce generic, repetitive text in open-ended generation." },
+    { level: "advanced", q: "Why is temperature 0 not always deterministic?", a: "Floating-point operations can be reordered across batches and hardware, so logits differ in the last bits and a near-tie can flip. Fix the seed, batch shape and hardware if you need bit-exact output." },
+    { level: "advanced", q: "How do you get a reliable answer from a stochastic model?", a: "Sample several answers and take the majority (self-consistency), use constrained or structured decoding for format, or verify the output with a tool or a checker and retry." },
+    { level: "advanced", q: "What does min-p or typical sampling fix?", a: "They truncate relative to the top token's probability (min-p) or to the distribution's typical information content, removing the long tail more gracefully than a fixed k or p when the distribution shape varies a lot." },
+  ],
+});
