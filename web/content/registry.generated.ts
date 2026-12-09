@@ -29,16 +29,17 @@ import m25 from "./algorithms/optimizers/meta";
 import m26 from "./algorithms/pca/meta";
 import m27 from "./algorithms/perceptron/meta";
 import m28 from "./algorithms/policy-gradient/meta";
-import m29 from "./algorithms/q-learning/meta";
-import m30 from "./algorithms/random-forest/meta";
-import m31 from "./algorithms/regularization/meta";
-import m32 from "./algorithms/resnet/meta";
-import m33 from "./algorithms/rnn/meta";
-import m34 from "./algorithms/svm/meta";
-import m35 from "./algorithms/tokenization/meta";
-import m36 from "./algorithms/tool-calling/meta";
-import m37 from "./algorithms/transformer/meta";
-import m38 from "./algorithms/weight-init/meta";
+import m29 from "./algorithms/prompting-structured-output/meta";
+import m30 from "./algorithms/q-learning/meta";
+import m31 from "./algorithms/random-forest/meta";
+import m32 from "./algorithms/regularization/meta";
+import m33 from "./algorithms/resnet/meta";
+import m34 from "./algorithms/rnn/meta";
+import m35 from "./algorithms/svm/meta";
+import m36 from "./algorithms/tokenization/meta";
+import m37 from "./algorithms/tool-calling/meta";
+import m38 from "./algorithms/transformer/meta";
+import m39 from "./algorithms/weight-init/meta";
 
 export const modules: ModuleEntry[] = [
   {
@@ -301,6 +302,14 @@ export const modules: ModuleEntry[] = [
   },
   {
     meta: m29,
+    codeFiles: ["scratch.py","library.py"],
+    loadContent: () => import("./algorithms/prompting-structured-output/index.mdx"),
+    hasPlayground: true,
+    hasQuiz: true,
+    hasLosses: true,
+  },
+  {
+    meta: m30,
     codeFiles: ["scratch.py"],
     loadContent: () => import("./algorithms/q-learning/index.mdx"),
     loadExplain: () => import("./algorithms/q-learning/explain.mdx"),
@@ -309,7 +318,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m30,
+    meta: m31,
     codeFiles: ["scratch.py","library.py"],
     loadContent: () => import("./algorithms/random-forest/index.mdx"),
     loadExplain: () => import("./algorithms/random-forest/explain.mdx"),
@@ -318,7 +327,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m31,
+    meta: m32,
     codeFiles: ["scratch.py","library.py"],
     loadContent: () => import("./algorithms/regularization/index.mdx"),
     loadExplain: () => import("./algorithms/regularization/explain.mdx"),
@@ -327,7 +336,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m32,
+    meta: m33,
     codeFiles: ["scratch.py","library.py"],
     loadContent: () => import("./algorithms/resnet/index.mdx"),
     loadExplain: () => import("./algorithms/resnet/explain.mdx"),
@@ -336,7 +345,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m33,
+    meta: m34,
     codeFiles: ["scratch.py","library.py"],
     loadContent: () => import("./algorithms/rnn/index.mdx"),
     loadExplain: () => import("./algorithms/rnn/explain.mdx"),
@@ -345,7 +354,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m34,
+    meta: m35,
     codeFiles: ["scratch.py","library.py"],
     loadContent: () => import("./algorithms/svm/index.mdx"),
     loadExplain: () => import("./algorithms/svm/explain.mdx"),
@@ -354,7 +363,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m35,
+    meta: m36,
     codeFiles: ["scratch.py","library.py"],
     loadContent: () => import("./algorithms/tokenization/index.mdx"),
     hasPlayground: true,
@@ -362,7 +371,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m36,
+    meta: m37,
     codeFiles: ["scratch.py","library.py"],
     loadContent: () => import("./algorithms/tool-calling/index.mdx"),
     hasPlayground: true,
@@ -370,7 +379,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m37,
+    meta: m38,
     codeFiles: ["scratch.py","library.py"],
     loadContent: () => import("./algorithms/transformer/index.mdx"),
     loadExplain: () => import("./algorithms/transformer/explain.mdx"),
@@ -379,7 +388,7 @@ export const modules: ModuleEntry[] = [
     hasLosses: true,
   },
   {
-    meta: m38,
+    meta: m39,
     codeFiles: ["scratch.py","library.py"],
     loadContent: () => import("./algorithms/weight-init/index.mdx"),
     loadExplain: () => import("./algorithms/weight-init/explain.mdx"),

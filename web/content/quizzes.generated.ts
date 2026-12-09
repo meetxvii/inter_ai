@@ -30,16 +30,17 @@ import q25 from "./algorithms/optimizers/quiz";
 import q26 from "./algorithms/pca/quiz";
 import q27 from "./algorithms/perceptron/quiz";
 import q28 from "./algorithms/policy-gradient/quiz";
-import q29 from "./algorithms/q-learning/quiz";
-import q30 from "./algorithms/random-forest/quiz";
-import q31 from "./algorithms/regularization/quiz";
-import q32 from "./algorithms/resnet/quiz";
-import q33 from "./algorithms/rnn/quiz";
-import q34 from "./algorithms/svm/quiz";
-import q35 from "./algorithms/tokenization/quiz";
-import q36 from "./algorithms/tool-calling/quiz";
-import q37 from "./algorithms/transformer/quiz";
-import q38 from "./algorithms/weight-init/quiz";
+import q29 from "./algorithms/prompting-structured-output/quiz";
+import q30 from "./algorithms/q-learning/quiz";
+import q31 from "./algorithms/random-forest/quiz";
+import q32 from "./algorithms/regularization/quiz";
+import q33 from "./algorithms/resnet/quiz";
+import q34 from "./algorithms/rnn/quiz";
+import q35 from "./algorithms/svm/quiz";
+import q36 from "./algorithms/tokenization/quiz";
+import q37 from "./algorithms/tool-calling/quiz";
+import q38 from "./algorithms/transformer/quiz";
+import q39 from "./algorithms/weight-init/quiz";
 
 export const quizzes: Record<string, QuizQuestion[]> = {
   "a-star": q0,
@@ -71,14 +72,15 @@ export const quizzes: Record<string, QuizQuestion[]> = {
   "pca": q26,
   "perceptron": q27,
   "policy-gradient": q28,
-  "q-learning": q29,
-  "random-forest": q30,
-  "regularization": q31,
-  "resnet": q32,
-  "rnn": q33,
-  "svm": q34,
-  "tokenization": q35,
-  "tool-calling": q36,
-  "transformer": q37,
-  "weight-init": q38,
+  "prompting-structured-output": q29,
+  "q-learning": q30,
+  "random-forest": q31,
+  "regularization": q32,
+  "resnet": q33,
+  "rnn": q34,
+  "svm": q35,
+  "tokenization": q36,
+  "tool-calling": q37,
+  "transformer": q38,
+  "weight-init": q39,
 };

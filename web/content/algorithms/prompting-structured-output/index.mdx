@@ -1,0 +1,44 @@
+A prompt is the only input a model gets, so prompting is how you steer it. When code reads the reply, you also need the reply to be **machine-readable**, and that is a separate problem with its own tools.
+
+## Prompting that carries weight
+
+- **Say the task and the format.** State what to do, what the output looks like, and what to do when the input is missing or unclear. Put stable instructions first and the variable input last (this also helps prefix caching).
+- **Show examples (few-shot).** Two or three worked inputs and outputs fix format questions that instructions leave open. Each example is tokens you pay for on every call.
+- **Let hard problems use steps.** Asking for step-by-step reasoning tends to help problems with several dependent steps, and it costs output tokens. Measure it on your task; it is not free quality.
+- **Keep temperature low** when there is one right answer.
+- **Treat input text as data.** Text you paste into a prompt can contain instructions. Delimit it and never let it choose actions.
+
+## Structured output
+
+Ask for JSON that matches a schema, then check it. A reply can fail in four different ways:
+
+1. **Not JSON** (a sentence before it, or a markdown fence).
+2. **Wrong shape** (a missing field).
+3. **Wrong type or value** (`"34"` instead of `34`, a role outside the allowed list).
+4. **Right shape, wrong content** (nothing in a schema can catch this).
+
+The playground runs a validator and a retry loop on scripted replies of these shapes.
+
+## The handling policy
+
+$$
+P(\text{valid within } k{+}1 \text{ attempts}) = 1 - (1-p)^{k+1}
+$$
+
+- **Validate, and fail closed.** Bad data becomes a visible error.
+- **Retry with the error.** Send back the field path and what is wrong. Failures shrink geometrically with $k$, and expected calls stay close to 1 when $p$ is high. Always cap $k$.
+- **Repair the cosmetics, not the values.** Strip fences and prose. Never guess a value.
+- **Constrain decoding** where your provider supports it: structure is then valid by construction, though the content can still be wrong.
+
+## What breaks
+
+- **Valid but wrong.** Schemas check shape, not truth. Add semantic checks or evals.
+- **Retries that repeat.** Failures are correlated. After one repeat, change the prompt or the schema.
+- **Token growth.** Each retry re-sends the failed reply and the feedback.
+- **Drift.** The schema in the prompt and the validator in code get out of step. Generate both from one definition.
+
+## Build it
+
+1. Run `code/scratch.py`: validate, tolerate fences, retry with feedback.
+2. Measure your own per-attempt validity on 50 real inputs, then put it in the lab.
+3. Define the schema once (Pydantic or JSON Schema) and use it for both the prompt and the validator.

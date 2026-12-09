@@ -30,16 +30,17 @@ import p25 from "./algorithms/optimizers/playground";
 import p26 from "./algorithms/pca/playground";
 import p27 from "./algorithms/perceptron/playground";
 import p28 from "./algorithms/policy-gradient/playground";
-import p29 from "./algorithms/q-learning/playground";
-import p30 from "./algorithms/random-forest/playground";
-import p31 from "./algorithms/regularization/playground";
-import p32 from "./algorithms/resnet/playground";
-import p33 from "./algorithms/rnn/playground";
-import p34 from "./algorithms/svm/playground";
-import p35 from "./algorithms/tokenization/playground";
-import p36 from "./algorithms/tool-calling/playground";
-import p37 from "./algorithms/transformer/playground";
-import p38 from "./algorithms/weight-init/playground";
+import p29 from "./algorithms/prompting-structured-output/playground";
+import p30 from "./algorithms/q-learning/playground";
+import p31 from "./algorithms/random-forest/playground";
+import p32 from "./algorithms/regularization/playground";
+import p33 from "./algorithms/resnet/playground";
+import p34 from "./algorithms/rnn/playground";
+import p35 from "./algorithms/svm/playground";
+import p36 from "./algorithms/tokenization/playground";
+import p37 from "./algorithms/tool-calling/playground";
+import p38 from "./algorithms/transformer/playground";
+import p39 from "./algorithms/weight-init/playground";
 
 export const playgrounds: Record<string, ComponentType> = {
   "a-star": p0,
@@ -71,14 +72,15 @@ export const playgrounds: Record<string, ComponentType> = {
   "pca": p26,
   "perceptron": p27,
   "policy-gradient": p28,
-  "q-learning": p29,
-  "random-forest": p30,
-  "regularization": p31,
-  "resnet": p32,
-  "rnn": p33,
-  "svm": p34,
-  "tokenization": p35,
-  "tool-calling": p36,
-  "transformer": p37,
-  "weight-init": p38,
+  "prompting-structured-output": p29,
+  "q-learning": p30,
+  "random-forest": p31,
+  "regularization": p32,
+  "resnet": p33,
+  "rnn": p34,
+  "svm": p35,
+  "tokenization": p36,
+  "tool-calling": p37,
+  "transformer": p38,
+  "weight-init": p39,
 };

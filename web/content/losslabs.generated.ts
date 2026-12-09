@@ -30,16 +30,17 @@ import ll25 from "./algorithms/optimizers/losslab";
 import ll26 from "./algorithms/pca/losslab";
 import ll27 from "./algorithms/perceptron/losslab";
 import ll28 from "./algorithms/policy-gradient/losslab";
-import ll29 from "./algorithms/q-learning/losslab";
-import ll30 from "./algorithms/random-forest/losslab";
-import ll31 from "./algorithms/regularization/losslab";
-import ll32 from "./algorithms/resnet/losslab";
-import ll33 from "./algorithms/rnn/losslab";
-import ll34 from "./algorithms/svm/losslab";
-import ll35 from "./algorithms/tokenization/losslab";
-import ll36 from "./algorithms/tool-calling/losslab";
-import ll37 from "./algorithms/transformer/losslab";
-import ll38 from "./algorithms/weight-init/losslab";
+import ll29 from "./algorithms/prompting-structured-output/losslab";
+import ll30 from "./algorithms/q-learning/losslab";
+import ll31 from "./algorithms/random-forest/losslab";
+import ll32 from "./algorithms/regularization/losslab";
+import ll33 from "./algorithms/resnet/losslab";
+import ll34 from "./algorithms/rnn/losslab";
+import ll35 from "./algorithms/svm/losslab";
+import ll36 from "./algorithms/tokenization/losslab";
+import ll37 from "./algorithms/tool-calling/losslab";
+import ll38 from "./algorithms/transformer/losslab";
+import ll39 from "./algorithms/weight-init/losslab";
 
 export const lossLabs: Record<string, ComponentType> = {
   "a-star": ll0,
@@ -71,14 +72,15 @@ export const lossLabs: Record<string, ComponentType> = {
   "pca": ll26,
   "perceptron": ll27,
   "policy-gradient": ll28,
-  "q-learning": ll29,
-  "random-forest": ll30,
-  "regularization": ll31,
-  "resnet": ll32,
-  "rnn": ll33,
-  "svm": ll34,
-  "tokenization": ll35,
-  "tool-calling": ll36,
-  "transformer": ll37,
-  "weight-init": ll38,
+  "prompting-structured-output": ll29,
+  "q-learning": ll30,
+  "random-forest": ll31,
+  "regularization": ll32,
+  "resnet": ll33,
+  "rnn": ll34,
+  "svm": ll35,
+  "tokenization": ll36,
+  "tool-calling": ll37,
+  "transformer": ll38,
+  "weight-init": ll39,
 };

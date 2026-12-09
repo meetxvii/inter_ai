@@ -1,0 +1,50 @@
+import { defineAlgorithm } from "@/lib/content/types";
+
+export default defineAlgorithm({
+  slug: "prompting-structured-output",
+  title: "Prompting & Structured Output",
+  family: "llms-agents",
+  summary: "Prompts steer a model with instructions and examples; structured output makes the reply machine-readable by pairing a schema with validation, tolerant parsing and capped retries, or constraining decoding to the schema.",
+  tags: ["llm", "prompting", "few-shot", "chain-of-thought", "json-schema", "structured-output", "validation"],
+  prereqs: ["llm-decoding", "tokenization"],
+  related: ["tool-calling", "agent-evals-guardrails", "llm-inference"],
+  task: "concept",
+  compute: "live",
+  status: "rough",
+  scenes: [
+    { id: "ValidateRetryLoop", title: "Validate, send back the error, retry (with a cap)" },
+    { id: "FewShotExamples", title: "Few-shot examples teach format, at a token cost" },
+    { id: "ChainOfThought", title: "Step-by-step reasoning: more tokens for harder problems" },
+  ],
+  cheatsheet: {
+    time: { train: "None: prompting changes inputs, not weights", predict: "One call per attempt; retries multiply latency by $\\sum_{i\\le k}(1-p)^i$ on average" },
+    space: "Every example, schema and retry adds to the context that is re-sent each call",
+    equations: [
+      "$P(\\text{valid within } k+1 \\text{ attempts}) = 1 - (1-p)^{k+1}$",
+      "Expected calls $= \\sum_{i=0}^{k} (1-p)^i$",
+      "Tolerant parsing: $p' = p + (1-p)\\,c$ for cosmetic share $c$",
+    ],
+    hyperparams: [
+      { name: "Retries $k$", effect: "Raises validity geometrically but multiplies worst-case cost and latency; always cap it." },
+      { name: "Few-shot examples", effect: "Show format and edge cases; each one costs tokens on every call." },
+      { name: "Temperature", effect: "Low for extraction and structured output, higher only when variety is wanted." },
+      { name: "Schema strictness", effect: "Enums, ranges and required fields catch more errors but make valid replies harder." },
+      { name: "Reasoning budget", effect: "Step-by-step reasoning can help multi-step problems but spends more output tokens." },
+    ],
+    assumptions: ["Failures are roughly independent across attempts (often false: a confusing prompt fails repeatedly)", "The validator encodes what 'correct' means"],
+    failureModes: ["Valid shape, wrong content", "Retry loops that repeat the same error", "Prompt injection through user-supplied text", "Examples that bias answers toward their surface features", "Schema drift between prompt and validator"],
+    useWhen: ["Any time code consumes a model's reply", "Few-shot when instructions alone leave the format ambiguous", "Constrained decoding when your provider supports it for your schema"],
+    avoidWhen: ["Trusting free-text replies in automated pipelines", "Unbounded retries", "Using step-by-step reasoning for simple lookups"],
+  },
+  interview: [
+    { level: "basic", q: "Why validate a model's JSON instead of just parsing it?", a: "Parsing only checks syntax. A reply can be valid JSON with a missing field, a wrong type or an out-of-range value. Validating against a schema catches those before they reach downstream code." },
+    { level: "basic", q: "What is few-shot prompting?", a: "Including a few worked input-output examples in the prompt so the model copies the format and style. It often fixes ambiguity that instructions alone leave, at the cost of tokens on every request." },
+    { level: "basic", q: "Why set a low temperature for extraction?", a: "There is one right answer, so variety only adds errors. Low temperature (or greedy) makes the output more consistent and the failure rate easier to measure." },
+    { level: "intermediate", q: "How should a retry be written?", a: "Re-send the task plus the failed reply and a short, specific error (the field path and what is wrong). Cap the number of retries, and fall back to an error or a human when the cap is reached." },
+    { level: "intermediate", q: "What is a tolerant parser, and what must it not do?", a: "It strips cosmetic wrappers (markdown fences, a sentence before the JSON) before parsing. It must never invent, guess or silently change values; that would hide real errors." },
+    { level: "intermediate", q: "Constrained decoding versus validate-and-retry?", a: "Constrained decoding restricts the decoder to tokens that keep the output schema-valid, so structure is guaranteed in one call. Validation plus retry works with any model but costs extra calls. Neither guarantees the values are correct." },
+    { level: "advanced", q: "Why can retries fail to fix a problem?", a: "Failures are not independent: an ambiguous prompt or an impossible requirement produces the same error each time. After one repeat, change the prompt, simplify the schema or escalate instead of looping." },
+    { level: "advanced", q: "How do you protect structured extraction from prompt injection?", a: "Treat the input text as untrusted data. Put instructions in the system prompt, delimit the data, validate the output against a strict schema with no free-text fields that get executed, and never let extracted fields choose tools or commands." },
+    { level: "advanced", q: "When does step-by-step reasoning help, and what does it cost?", a: "It tends to help problems that need several dependent steps. It spends extra output tokens and latency, and can add confident-sounding but wrong steps, so measure it on your own task instead of assuming it helps." },
+  ],
+});

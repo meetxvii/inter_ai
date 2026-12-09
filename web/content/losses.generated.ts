@@ -30,16 +30,17 @@ import l25 from "./algorithms/optimizers/losses";
 import l26 from "./algorithms/pca/losses";
 import l27 from "./algorithms/perceptron/losses";
 import l28 from "./algorithms/policy-gradient/losses";
-import l29 from "./algorithms/q-learning/losses";
-import l30 from "./algorithms/random-forest/losses";
-import l31 from "./algorithms/regularization/losses";
-import l32 from "./algorithms/resnet/losses";
-import l33 from "./algorithms/rnn/losses";
-import l34 from "./algorithms/svm/losses";
-import l35 from "./algorithms/tokenization/losses";
-import l36 from "./algorithms/tool-calling/losses";
-import l37 from "./algorithms/transformer/losses";
-import l38 from "./algorithms/weight-init/losses";
+import l29 from "./algorithms/prompting-structured-output/losses";
+import l30 from "./algorithms/q-learning/losses";
+import l31 from "./algorithms/random-forest/losses";
+import l32 from "./algorithms/regularization/losses";
+import l33 from "./algorithms/resnet/losses";
+import l34 from "./algorithms/rnn/losses";
+import l35 from "./algorithms/svm/losses";
+import l36 from "./algorithms/tokenization/losses";
+import l37 from "./algorithms/tool-calling/losses";
+import l38 from "./algorithms/transformer/losses";
+import l39 from "./algorithms/weight-init/losses";
 
 export const losses: Record<string, LossGuide> = {
   "a-star": l0,
@@ -71,14 +72,15 @@ export const losses: Record<string, LossGuide> = {
   "pca": l26,
   "perceptron": l27,
   "policy-gradient": l28,
-  "q-learning": l29,
-  "random-forest": l30,
-  "regularization": l31,
-  "resnet": l32,
-  "rnn": l33,
-  "svm": l34,
-  "tokenization": l35,
-  "tool-calling": l36,
-  "transformer": l37,
-  "weight-init": l38,
+  "prompting-structured-output": l29,
+  "q-learning": l30,
+  "random-forest": l31,
+  "regularization": l32,
+  "resnet": l33,
+  "rnn": l34,
+  "svm": l35,
+  "tokenization": l36,
+  "tool-calling": l37,
+  "transformer": l38,
+  "weight-init": l39,
 };
